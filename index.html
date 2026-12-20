@@ -276,7 +276,7 @@ function hero(){
 <div class="btns">${pl.phase!=='kör'&&pl.phase!=='bas'?'<a href="#somn"><button>Till sömnfönstret</button></a>':''}${!S.diary[today()]?'<a href="#somn"><button class="g">Fyll i natten</button></a>':''}</div></div><div>${ring()}</div></div></div>`;
 }
 const weekNo=()=>Math.floor(dayDiff(S.profile.started,today())/7)+1;
-const TIPS=['Sängen är bara för sömn och sex. Läs, scrolla och oroa dig någon annanstans.','Vrid bort klockan. Att räkna timmar höjer pulsen och gör det svårare att somna.','Dagsljus inom en timme efter uppvaknandet stärker dygnsrytmen, även en mulen dag.','Koffein ligger kvar länge i kroppen: sluta med kaffe, te och energidryck minst 8 timmar före sänggåendet.','Alkohol hjälper dig att somna men ger lättare och mer avbruten sömn under andra halvan av natten.','Om du tupplurar: högst 20 minuter och före kl 15. Under sömnfönstrets första veckor: helst inte alls.','Oro är inte farligt och inget du måste lösa just nu. Parkera den till orostiden.','Undvik att kompensera en dålig natt med sovmorgon. Det försvagar sömntrycket till nästa kväll.'];
+const TIPS=['Sängen är bara till för att sova. Läs, scrolla och oroa dig någon annanstans.','Vrid bort klockan. Att räkna timmar höjer pulsen och gör det svårare att somna.','Dagsljus inom en timme efter uppvaknandet stärker dygnsrytmen, även en mulen dag.','Koffein ligger kvar länge i kroppen: sluta med kaffe, te och energidryck minst 8 timmar före sänggåendet.','Alkohol hjälper dig att somna men ger lättare och mer avbruten sömn under andra halvan av natten.','Om du tupplurar: högst 20 minuter och före kl 15. Under sömnfönstrets första veckor: helst inte alls.','Oro är inte farligt och inget du måste lösa just nu. Parkera den till orostiden.','Undvik att kompensera en dålig natt med sovmorgon. Det försvagar sömntrycket till nästa kväll.'];
 const STAGES=[
 ['Lägg grunden','Den här veckan gör du bara tre saker: fyll i dagboken varje morgon, stig upp på samma tid varje dag, och parkera orostankar när de dyker upp. Inget mer. Dagboken blir din baslinje.'],
 ['Sömnfönster och orostid','Nu startar sömnfönstret (under Sömn) och du gör orostiden varje dag. De här veckorna kräver mest. Tröttheten är ett tecken på att det verkar, inte på att det misslyckas.'],
@@ -457,7 +457,7 @@ function somnView(){
   return`<section><h1>Sömn</h1></section><section class="grid">${diaryForm()}${windowCard()}</section>
 <section class="card"><h2>Reglerna (stimuluskontroll)</h2><ul class="r">
 <li>Gå och lägg dig när du är <b>sömnig</b> (ögonlocken tunga), inte bara trött, och tidigast vid fönstrets start.</li>
-<li>Använd sängen bara för sömn och sex.</li>
+<li>Använd sängen bara till att sova.</li>
 <li>Är du vaken och irriterad, ungefär 15–20 minuter (uppskatta, titta inte på klockan): gå upp, gör något lugnt i dämpat ljus, gå tillbaka när du är sömnig. Upprepa vid behov.</li>
 <li>Stig upp vid samma tid varje morgon, oavsett hur natten var.</li>
 <li>Ingen tupplur under de första veckorna.</li></ul>
