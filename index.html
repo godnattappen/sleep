@@ -293,7 +293,7 @@ ${inp('p_other','Annat','text',P.other)}
 ${inp('p_ii_d','Sömndagboken: När jag …','text',(P.plans||{}).d||'','placeholder="har satt på kaffet"')}
 ${true?'':inp('p_ii_w','Orostiden: När jag …','text',(P.plans||{}).w||'','placeholder="har kommit hem från jobbet"')}
 ${inp('p_ii_k','Nedvarvning: När jag …','text',(P.plans||{}).k||'','placeholder="har borstat tänderna"')}
-${inp('p_med','Sömnmedel du tar regelbundet (valfritt, t.ex. Imovane)','text',P.medName!=null?P.medName:(P.mode==='somn'||!S.profile?'':'Imovane'))}
+${inp('p_med','Sömntablett du tar regelbundet (valfritt: skriv namnet eller bara ”sömntablett”)','text',P.medName!=null?P.medName:(P.mode==='somn'||!S.profile?'':'Sömntablett'))}
 ${inp('p_buddy','Någon du stämmer av med varje vecka (valfritt)','text',P.buddy||'','placeholder="t.ex. mamma"')}
 </div></div>
 <div class="btns"><button id="saveSetup">${S.profile?'Spara':'Starta programmet'}</button>${S.profile?'<button class="g" id="cancelSetup">Avbryt</button>':''}</div>
@@ -352,12 +352,13 @@ let medOpen=false;
 const medOf=d=>S.log[d]?S.log[d].med:undefined;
 function setMed(v){const d=today(),x=Object.assign({},S.log[d]||{});x.med=v;medOpen=false;put('log',d,x)}
 const DOSES=['3,75 mg','5 mg','7,5 mg'];
-const medName=()=>{const P=S.profile;return P.medName!=null?P.medName:(P.mode==='somn'?'':'Imovane')};
+const medName=()=>{const P=S.profile;return P.medName!=null?P.medName:(P.mode==='somn'?'':'Sömntablett')};
 function medHTML(){
   const m=medOf(today()),P=S.profile,name=medName(),cur=m===false?'0':m?m.dose:null;if(!name)return'';
-  const zop=/imovane|zopiklon/i.test(name);
-  const opts=[['0','Ingen'],...(zop?DOSES.map(d=>[d,d]):[['vanlig dos','Tog']])];if(cur&&cur!=='0'&&!DOSES.includes(cur))opts.push([cur,cur]);
-  return`<section class="card"><h3>${esc(name)} i natt</h3><p class="s mute" style="margin:-4px 0 8px">Fyll i på morgonen, för natten som gick, samtidigt som dagboken.</p><div class="btns" style="margin-top:0">${opts.map(([v,l])=>`<button class="sm ${cur===v?'':'g'}" data-dose="${esc(v)}">${esc(l)}</button>`).join('')}<button class="sm g" data-dose="annan">Annan dos</button></div>
+  const zop=/imovane|zopiklon/i.test(name),recent=[];for(const d of Object.keys(S.log).sort().reverse()){const x=S.log[d]&&S.log[d].med;if(x&&x.dose&&!recent.includes(x.dose))recent.push(x.dose);if(recent.length>=3)break}
+  const ds=recent.length?recent.slice().sort((a,b)=>(parseFloat(String(a).replace(',','.'))||0)-(parseFloat(String(b).replace(',','.'))||0)):zop?DOSES:['vanlig dos'];
+  const opts=[['0','Ingen'],...ds.map(d=>[d,d==='vanlig dos'?'Tog':d])];if(cur&&cur!=='0'&&!ds.includes(cur))opts.push([cur,cur]);
+  return`<section class="card"><h3>Sömntablett i natt</h3><p class="s mute" style="margin:-4px 0 8px">Fyll i på morgonen, för natten som gick, samtidigt som dagboken.</p><div class="btns" style="margin-top:0">${opts.map(([v,l])=>`<button class="sm ${cur===v?'':'g'}" data-dose="${esc(v)}">${esc(l)}</button>`).join('')}<button class="sm g" data-dose="annan">Annan dos</button></div>
 ${medOpen?`<div class="row">${inp('m_dose','Dos','text','','placeholder="t.ex. 2,5 mg"')}${inp('m_name','Preparat','text',name)}</div><div class="btns"><button id="saveMed">Spara</button><button class="g" id="medCancel">Avbryt</button></div>`:''}
 <p class="s mute" style="margin:8px 0 0">Ett tryck. Trappa inte ner på egen hand, utan tillsammans med läkare.</p></section>`;
 }
@@ -692,7 +693,7 @@ function framView(){
 <div><div class="stat">${D14.length}/${nd}</div><p class="s mute" style="margin:0">dagar med dagbok${nd<14?' sedan start':''}</p></div>
 <div><div class="stat">${pc(upOk,D14.length)}</div><p class="s mute" style="margin:0">morgnar uppe inom 30 min från uppstigningstiden</p></div>
 ${bedOk!=null?`<div><div class="stat">${pc(bedOk,DW2.length)}</div><p class="s mute" style="margin:0">nätter inte i säng före fönstret</p></div>`:''}
-${SO()?'':`<div><div class="stat">${wt14}/${nd}</div><p class="s mute" style="margin:0">dagar med orostid</p></div>`}</div>${L14.some(d=>medOf(d))?`<p class="s mute" style="margin-top:10px">Sömnmedel ${L14.filter(d=>medOf(d)).length} av ${nd} nätter.</p>`:''}</section>
+${SO()?'':`<div><div class="stat">${wt14}/${nd}</div><p class="s mute" style="margin:0">dagar med orostid</p></div>`}</div>${L14.some(d=>medOf(d))?`<p class="s mute" style="margin-top:10px">Sömntablett ${L14.filter(d=>medOf(d)).length} av ${nd} nätter.</p>`:''}</section>
 ${SO()?'':`<section class="card"><h2>Oro per dag</h2>${oroL.length?`<p><span class="stat">${avg(oroL).toFixed(1)}</span> <span class="mute">av 10 i snitt senaste 14 dagarna${oroP.length?`, före det ${avg(oroP).toFixed(1)}`:''}</span></p>${sparkOro(28)}`:'<p class="mute">Skatta din oro på Idag varje kväll, så syns kurvan här.</p>'}</section>`}
 <section class="grid">${fig('Sömneffektivitet',m(a,'se'),m(b,'se'),x=>Math.round(x)+' %')}${fig('Sömn per natt',m(a,'tst'),m(b,'tst'),fmtD)}${fig('Tid att somna',a.length?avg(a.map(n=>+n.e.sol)):null,b.length?avg(b.map(n=>+n.e.sol)):null,x=>Math.round(x)+' min')}${SO()?'':fig('Parkerade tankar 7 dagar',wk(7),null,x=>x)}</section>
 <section class="card"><h2>Sömneffektivitet per natt</h2>${l14.length?`<div class="bars">${l14.map(n=>`<div class="b ${n.se>=85?'ok':n.se<75?'lo':''}" style="height:${Math.max(2,n.se)}%" title="${Math.round(n.se)} %"></div>`).join('')}<div class="ref" style="bottom:85%"><span>85 %</span></div></div><div class="xl">${l14.map(n=>`<span>${shortDate(n.date)}</span>`).join('')}</div><p class="s mute" style="margin-top:10px">Mål: 85 % eller mer. Det är andelen av tiden i sängen som du faktiskt sover.</p>`:'<p class="mute">Logga några nätter så syns kurvan här.</p>'}</section>
@@ -705,7 +706,7 @@ ${lastG&&lastG[1]>=10?'<div class="note w">Ett värde på 10 eller mer tyder på
 }
 function summary(){
   const N=nights().slice(-28),G=Object.entries(S.gad).sort();
-  return['Sömndagbok (natt, tid i säng, sömn, effektivitet, insomning min, vaken min, kvalitet)',...N.map(n=>`${n.date}\t${fmtD(n.tib)}\t${fmtD(n.tst)}\t${Math.round(n.se)} %\t${n.e.sol}\t${n.e.waso}\t${n.e.q}/5`),'',`Sömnfönster: ${S.profile.window?fmtD(S.profile.window)+' ('+S.profile.method+')':'ej startat'}`,'','GAD-7:',...G.map(([d,s])=>`${d}\t${s}`),'','Sömnmedel (natt, preparat, dos):',...Object.keys(S.log).sort().filter(d=>S.log[d].med).slice(-28).map(d=>`${d}\t${S.log[d].med.name||''}\t${S.log[d].med.dose||''}`)].join('\n');
+  return['Sömndagbok (natt, tid i säng, sömn, effektivitet, insomning min, vaken min, kvalitet)',...N.map(n=>`${n.date}\t${fmtD(n.tib)}\t${fmtD(n.tst)}\t${Math.round(n.se)} %\t${n.e.sol}\t${n.e.waso}\t${n.e.q}/5`),'',`Sömnfönster: ${S.profile.window?fmtD(S.profile.window)+' ('+S.profile.method+')':'ej startat'}`,'','GAD-7:',...G.map(([d,s])=>`${d}\t${s}`),'','Sömntablett (natt, preparat, dos):',...Object.keys(S.log).sort().filter(d=>S.log[d].med).slice(-28).map(d=>`${d}\t${S.log[d].med.name||''}\t${S.log[d].med.dose||''}`)].join('\n');
 }
 
 /* ----- lär dig ----- */
@@ -762,9 +763,9 @@ document.addEventListener('click',e=>{
   else if(id==='saveCW'){const tx=val('cw_t');if(!tx)return;clearDrafts('cw_');parkWorry(tx)}
   else if(ds.set){const[fid,v]=ds.set.split('|'),el=document.getElementById(fid);if(el){el.value=v;drafts[fid]=v;updCalc()}t.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('g',x!==t))}
   else if(ds.oro!=null)setOro(+ds.oro);
-  else if(ds.dose){if(ds.dose==='annan'){medOpen=true;render()}else if(ds.dose==='0')setMed(false);else setMed({name:medName()||'Sömnmedel',dose:ds.dose})}
+  else if(ds.dose){if(ds.dose==='annan'){medOpen=true;render()}else if(ds.dose==='0')setMed(false);else setMed({name:medName()||'Sömntablett',dose:ds.dose})}
   else if(id==='medCancel'){medOpen=false;render()}
-  else if(id==='saveMed'){const v={name:(val('m_name')||medName()||'Sömnmedel').slice(0,LT),dose:val('m_dose').slice(0,LT)};if(!v.dose){toast('Skriv dosen');return}clearDrafts('m_');if(v.name!==medName())setP({medName:v.name});setMed(v);toast('Sparat')}
+  else if(id==='saveMed'){const v={name:(val('m_name')||medName()||'Sömntablett').slice(0,LT),dose:val('m_dose').slice(0,LT)};if(!v.dose){toast('Skriv dosen');return}clearDrafts('m_');if(v.name!==medName())setP({medName:v.name});setMed(v);toast('Sparat')}
   else if(id==='saveRP'){setP({rp:val('rp_t').slice(0,LN)});clearDrafts('rp_');toast('Planen är sparad')}
   else if(id==='adjB')doAdjust();
   else if(id==='pauseW'){setP({paused:true,pauseHist:(S.profile.pauseHist||[]).concat([{from:today()}])});toast('Sömnfönstret är pausat')}
