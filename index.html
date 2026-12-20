@@ -661,6 +661,7 @@ function render(){
   pending=false;
   {const bn='Sov bättre';const be=$('.brand');if(be&&be.textContent!==bn){be.textContent=bn;document.title=bn}}
   $$('#nav a').forEach(x=>{x.classList.toggle('on',x.getAttribute('href')==='#'+tab);if(x.getAttribute('href')==='#oro')x.style.display=SO()?'none':''});
+  {const nv=$('#nav');if(nv)nv.style.display=S.profile?'':'none'}
   if(!S.profile||editing){$('#top').innerHTML='';$('#app').innerHTML=setupView();return}
   $('#top').innerHTML=tab==='idag'?hero():'';
   const v={idag:idagView,somn:somnView,oro:oroView,kvall:kvallView,framsteg:framView,lar:larView}[tab]||idagView;
