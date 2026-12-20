@@ -183,7 +183,7 @@ function plan(){
     return{phase:'start',w,tst,tib,se};
   }
   if(P.done)return{phase:'klar'};
-  const since=N.filter(n=>n.date>P.windowSet).slice(-7),days=dayDiff(P.windowSet,today());
+  const since=N.filter(n=>n.date>P.windowSet&&dayDiff(n.date,today())<14).slice(-7),days=dayDiff(P.windowSet,today());
   let gap=0;for(let i=0;i<7&&!S.diary[addDays(today(),-i)];i++)gap++;
   if(days<7||since.length<5)return{phase:'kör',days,count:since.length,se:since.length?avg(since.map(n=>n.se)):null,gap:days>=7&&gap>=5};
   return{phase:'justera',se:avg(since.map(n=>n.se)),tst:avg(since.map(n=>n.tst)),tib:avg(since.map(n=>n.tib)),n:since.length};
@@ -271,6 +271,7 @@ function hero(){
   let head,sub;
   if(pl.phase==='bas'){head=`Upp ${P.wake}`;sub=`Baslinjevecka: fyll i sömndagboken ${7-pl.have} morgnar till, så räknar appen ut ditt första sömnfönster. Gå och lägg dig när du är sömnig och stig upp ${P.wake} varje dag.`}
   else if(pl.phase==='start'){head='Dags att starta';sub=`Du har ${nights().length} nätter loggade. Ditt första sömnfönster blir ${fmtD(pl.w)}. Starta det under Sömn.`}
+  else if(pl.phase==='spärr'){head=`Upp ${P.wake}`;sub=`Stig upp ${P.wake} varje dag, och gå och lägg dig när du är sömnig. Fyll i dagboken varje morgon.`}
   else{head=`${fmtT(bt)} <small>tidigast i säng</small>`;sub=`Gå och lägg dig först när du är sömnig, och tidigast ${fmtT(bt)}. Stig upp ${P.wake} oavsett hur natten gick.`+(pl.phase==='justera'?' <b>Det är dags att justera fönstret.</b>':'')}
   return`<div class="hero"><div class="in"><div><p class="mute" style="margin:0 0 6px">${['Söndag','Måndag','Tisdag','Onsdag','Torsdag','Fredag','Lördag'][new Date().getDay()]} · vecka ${weekNo()} i programmet</p><div class="big">${head}</div><p style="margin-top:12px">${sub}</p>
 <div class="btns">${pl.phase!=='kör'&&pl.phase!=='bas'?'<a href="#somn"><button>Till sömnfönstret</button></a>':''}${!S.diary[today()]?'<a href="#somn"><button class="g">Fyll i natten</button></a>':''}</div></div><div>${ring()}</div></div></div>`;
@@ -326,7 +327,7 @@ function checkin(){
   return'';
 }
 function idagView(){
-  const P=S.profile,wk=weekNo(),st=stages()[Math.min(wk,6)-1],T=tasks(),c=consistency(),tip=TIPS[dayDiff('2026-01-01',today())%TIPS.length];
+  const P=S.profile,wk=weekNo(),st=stages()[Math.min(wk,6)-1],T=tasks(),c=consistency(),TT=SO()?TIPS.filter(x=>!x.startsWith('Oro ')):TIPS,tip=TT[dayDiff('2026-01-01',today())%TT.length];
   const parked=worries().filter(w=>w.status==='parkerad').length,eow=dayDiff(P.started,today())%7===6;
   const done=T.filter(x=>x.done).length,o=oroOf(today());
   const back=c.gap>=4&&!S.diary[today()];
@@ -380,7 +381,7 @@ function weekText(){
   return(SO()?out.filter(x=>!/^(Orostid|Oro per dag|GAD-7)/.test(x)):out).join('\n');
 }
 function cautionText(){const P=S.profile,c=P.cautions;let t=[];
-  if(c.some(x=>BLOCK.includes(x)))t.push('Sömnfönstret (sömnrestriktion och kompression) är avstängt för dig, eftersom båda metoderna minskar sömnen och kan vara riskabla vid det du har kryssat i. Allt annat kan du använda: fast uppstigning, reglerna för sängen, oroverktygen och avslappningen. Tala med vården (1177): KBT-I kan göras säkert med en behandlare.');
+  if(c.some(x=>BLOCK.includes(x)))t.push('Sömnfönstret (sömnrestriktion och kompression) är avstängt för dig, eftersom båda metoderna minskar sömnen och kan vara riskabla vid det du har kryssat i. Allt annat kan du använda: fast uppstigning, reglerna för sängen'+(SO()?'':', oroverktygen')+' och avslappningen. Tala med vården (1177): KBT-I kan göras säkert med en behandlare.');
   else if(P.paused)t.push('Du har pausat sömnfönstret. Behåll den fasta uppstigningen och reglerna för sängen. Har du somnat ofrivilligt på dagen eller haft perioder med mycket energi och litet sömnbehov: kontakta vården (1177).');
   if(c.includes('apne'))t.push('Högljudd snarkning och andningsuppehåll kan vara sömnapné, som behöver utredas.');
   if(c.includes('dag'))t.push('Ofrivilligt insomnande dagtid bör utredas. Kör inte när du är sömnig.');
