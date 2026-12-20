@@ -99,7 +99,7 @@ footer{max-width:1100px;margin:auto;padding:20px 16px 40px;color:var(--mute);fon
 <p><b>Akut hjälp:</b> ring 112. Vid självmordstankar: Självmordslinjen 90101 (Mind) dygnet runt. Rådgivning och vård: 1177. Vid akut psykisk försämring: psykiatrisk akutmottagning.</p>
 <p>Appen bygger på KBT för insomni (KBT-I): sömndagbok, sömnfönster, regler för sängen och avslappning. Den ersätter inte vård. Sök vård om du snarkar högt eller har andningsuppehåll, har obehag i benen på kvällen, eller om sömnen inte blir bättre efter 6–8 veckor.</p>
 <p id="sync" class="s">All data sparas bara i den här telefonen. Gör en säkerhetskopia ibland.</p>
-<div class="btns"><button class="g sm" id="expB">Spara säkerhetskopia</button><label class="g sm" style="display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:12px;padding:6px 12px;margin:0;color:var(--ink);cursor:pointer">Läs in kopia<input type="file" id="impF" accept="application/json" hidden></label></div>
+<div class="btns"><button class="g sm" id="expB">Spara säkerhetskopia</button><label class="g sm" style="display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:12px;padding:6px 12px;margin:0;color:var(--ink);cursor:pointer">Läs in kopia<input type="file" id="impF" accept="application/json,.json" hidden></label></div><div id="impBox" hidden></div>
 
 </footer>
 <div id="toast" role="status"></div>
@@ -134,33 +134,49 @@ const isD=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x)&&dstr(pd(x))===x;
 const isN=(x,a,b)=>typeof x==='number'&&isFinite(x)&&x>=a&&x<=b;
 const isS=(x,n=2000)=>typeof x==='string'&&x.length<=n;
 const opt=(x,f)=>x===undefined||x===null||x===''||f(x);
-function entryOK(d,e){return isD(d)&&d<=today()&&isObj(e)&&isT(e.bed)&&isT(e.wake)&&opt(e.off,isT)&&opt(e.up,isT)&&isN(e.sol??0,0,600)&&isN(e.waso??0,0,900)&&isN(e.wakes??0,0,50)&&opt(e.q,x=>isN(x,1,5))&&opt(e.nap,x=>isN(x,0,600))&&opt(e.caf,x=>typeof x==='boolean'||x==='')&&opt(e.alc,x=>typeof x==='boolean'||x==='')&&opt(e.note,x=>isS(x))&&opt(e.saved,x=>isN(x,0,1e14))&&calc(e).ok}
-function logOK(d,e){return isD(d)&&d<=today()&&isObj(e)&&Object.entries(e).every(([k,v])=>v===undefined||(k==='oro'?isN(v,0,10):k==='med'?(v===false||(isObj(v)&&opt(v.name,x=>isS(x,100))&&opt(v.dose,x=>isS(x,50)))):typeof v==='boolean'))}
+const LN=5000,LT=200;
+const NUMR={sol:[0,600],waso:[0,900],wakes:[0,50],nap:[0,600],q:[1,5]};
+function entryOK(d,e){if(!(isD(d)&&d<=today()&&isObj(e)&&isT(e.bed)&&isT(e.wake)&&opt(e.off,isT)&&opt(e.up,isT)))return false;
+  for(const k in NUMR)if(e[k]!=null&&e[k]!==''&&!isN(e[k],NUMR[k][0],NUMR[k][1]))return false;
+  return opt(e.caf,x=>typeof x==='boolean'||x==='')&&opt(e.alc,x=>typeof x==='boolean'||x==='')&&opt(e.note,x=>isS(x,LN))&&opt(e.saved,x=>isN(x,0,1e14))}
+function logOK(d,e){return isD(d)&&d<=today()&&isObj(e)&&Object.entries(e).every(([k,v])=>v===undefined||v===null||(k==='oro'?isN(v,0,10):k==='med'?(v===false||(isObj(v)&&opt(v.name,x=>isS(x,LT))&&opt(v.dose,x=>isS(x,LT)))):typeof v==='boolean'))}
 const histOK=h=>Array.isArray(h)&&h.every(x=>isObj(x)&&isD(x.date)&&isN(x.w,330,600));
-function profOK(p){return isObj(p)&&isT(p.wake)&&opt(p.method,x=>x==='restriktion'||x==='kompression')&&Array.isArray(p.cautions)&&p.cautions.every(x=>isS(x,20))&&opt(p.window,x=>isN(x,330,600))&&opt(p.windowSet,isD)&&opt(p.started,isD)&&opt(p.hist,histOK)&&opt(p.paused,x=>typeof x==='boolean')&&opt(p.done,x=>typeof x==='boolean')&&opt(p.medName,x=>isS(x,100))&&opt(p.buddy,x=>isS(x,100))&&opt(p.rp,x=>isS(x))&&opt(p.plans,isObj)&&(!p.window||isD(p.windowSet))}
+const wakeHOK=h=>Array.isArray(h)&&h.every(x=>isObj(x)&&isD(x.date)&&isT(x.wake));
+const pauseHOK=h=>Array.isArray(h)&&h.every(x=>isObj(x)&&isD(x.from)&&opt(x.to,isD));
+function profOK(p){return isObj(p)&&isT(p.wake)&&opt(p.method,x=>x==='restriktion'||x==='kompression')&&Array.isArray(p.cautions)&&p.cautions.every(x=>isS(x,20))&&opt(p.window,x=>isN(x,330,600))&&opt(p.windowSet,isD)&&opt(p.started,isD)&&opt(p.hist,histOK)&&opt(p.wakeHist,wakeHOK)&&opt(p.pauseHist,pauseHOK)&&opt(p.paused,x=>typeof x==='boolean')&&opt(p.done,x=>typeof x==='boolean')&&opt(p.medName,x=>isS(x,LT))&&opt(p.buddy,x=>isS(x,LT))&&opt(p.rp,x=>isS(x,LN))&&opt(p.plans,x=>isObj(x)&&Object.values(x).every(v=>v==null||isS(v,LT)))&&(!p.window||isD(p.windowSet))}
 const COLL=['worries','thoughts','gad','log','exp'];
-function valid(j){if(!isObj(j)||!isObj(j.diary))return false;if(j.profile!=null&&!profOK(j.profile))return false;
-  for(const k of COLL)if(j[k]!=null&&!isObj(j[k]))return false;
-  for(const d in j.diary)if(!entryOK(d,j.diary[d]))return false;
-  for(const d in (j.log||{}))if(!logOK(d,j.log[d]))return false;
-  for(const d in (j.gad||{}))if(!isD(d)||d>today()||!isN(j.gad[d],0,21))return false;
-  for(const k of ['worries','thoughts','exp'])for(const id in (j[k]||{}))if(!isObj(j[k][id]))return false;
-  return true}
+function invalidWhy(j){if(!isObj(j)||!isObj(j.diary))return'det är ingen säkerhetskopia från appen';if(!profOK(j.profile))return'inställningarna saknas eller är felaktiga';
+  for(const k of COLL)if(j[k]!=null&&!isObj(j[k]))return'filen är skadad';
+  for(const d in j.diary)if(!entryOK(d,j.diary[d]))return'natten '+String(d).slice(0,12)+' har felaktiga uppgifter';
+  for(const d in (j.log||{}))if(!logOK(d,j.log[d]))return'dagen '+String(d).slice(0,12)+' har felaktiga uppgifter';
+  for(const d in (j.gad||{}))if(!isD(d)||d>today()||!isN(j.gad[d],0,21))return'en skattning är felaktig';
+  for(const k of ['worries','thoughts','exp'])for(const id in (j[k]||{}))if(!isObj(j[k][id]))return'filen är skadad';
+  return''}
+const valid=j=>!invalidWhy(j);
+const cut=(x,n)=>typeof x==='string'?x.slice(0,n):undefined;
+function fixEntry(e){const o=Object.assign({},e);for(const k of ['bed','off','wake','up'])if(o[k]!=null&&!isT(o[k]))delete o[k];
+  for(const k in NUMR)if(o[k]!=null){const n=+o[k];if(o[k]===''||!isFinite(n))delete o[k];else o[k]=Math.max(NUMR[k][0],Math.min(NUMR[k][1],n))}
+  if(o.note!=null)o.note=cut(o.note,LN);for(const k of ['caf','alc'])if(o[k]!=null&&o[k]!=='')o[k]=!!o[k];return o}
+function fixLog(e){const o={};for(const[k,v]of Object.entries(e)){if(k==='oro'){if(isN(v,0,10))o.oro=v}else if(k==='med'){if(v===false)o.med=false;else if(isObj(v))o.med={name:cut(v.name,LT)||'',dose:cut(v.dose,LT)||''}}else if(v!=null)o[k]=!!v}return o}
 function clean(j){const o=empty();if(!isObj(j))return o;
   if(isObj(j.profile)){const p=Object.assign({},j.profile);if(!isT(p.wake))p.wake='07:00';if(!Array.isArray(p.cautions))p.cautions=[];p.cautions=p.cautions.filter(x=>isS(x,20));if(!isD(p.started))p.started=today();
-    if(!(p.method==='restriktion'||p.method==='kompression'))p.method='restriktion';if(!histOK(p.hist))p.hist=Array.isArray(p.hist)?p.hist.filter(x=>isObj(x)&&isD(x.date)&&isN(x.w,330,600)):[];
+    if(!(p.method==='restriktion'||p.method==='kompression'))p.method='restriktion';p.hist=Array.isArray(p.hist)?p.hist.filter(x=>isObj(x)&&isD(x.date)&&isN(x.w,330,600)):[];
+    if(p.wakeHist!=null)p.wakeHist=Array.isArray(p.wakeHist)?p.wakeHist.filter(x=>isObj(x)&&isD(x.date)&&isT(x.wake)):[];
+    if(p.pauseHist!=null)p.pauseHist=Array.isArray(p.pauseHist)?p.pauseHist.filter(x=>isObj(x)&&isD(x.from)&&opt(x.to,isD)):[];
     if(p.window!=null){const w=+p.window;p.window=isFinite(w)&&w>0?Math.max(330,Math.min(600,w)):null}if(p.window&&!isD(p.windowSet))p.windowSet=today();
-    for(const k of ['medName','buddy','rp'])if(p[k]!=null&&!isS(p[k]))delete p[k];if(p.plans!=null&&!isObj(p.plans))delete p.plans;o.profile=p}
+    for(const k of ['medName','buddy'])if(p[k]!=null)p[k]=cut(p[k],LT);if(p.rp!=null)p.rp=cut(p.rp,LN);
+    if(p.plans!=null){if(!isObj(p.plans))delete p.plans;else{const q={};for(const[k,v]of Object.entries(p.plans))q[k]=cut(v,LT)||'';p.plans=q}}
+    for(const k of ['paused','done'])if(p[k]!=null)p[k]=!!p[k];o.profile=p}
   for(const k of COLL.concat(['diary']))if(isObj(j[k]))o[k]=Object.assign({},j[k]);
-  for(const d in o.diary)if(!entryOK(d,o.diary[d]))delete o.diary[d];
-  for(const d in o.log)if(!logOK(d,o.log[d]))delete o.log[d];
+  for(const d in o.diary){if(!isD(d)||!isObj(o.diary[d]))delete o.diary[d];else o.diary[d]=fixEntry(o.diary[d])}
+  for(const d in o.log){if(!isD(d)||!isObj(o.log[d]))delete o.log[d];else o.log[d]=fixLog(o.log[d])}
   for(const d in o.gad)if(!isD(d)||!isN(o.gad[d],0,21))delete o.gad[d];
   for(const k of ['worries','thoughts','exp'])for(const id in o[k])if(!isObj(o[k][id]))delete o[k][id];
   return o}
 const readLocal=()=>{try{const j=JSON.parse(localStorage.getItem(KEY));return j&&isObj(j)?clean(j):null}catch(e){return null}};
 {const j=readLocal();if(j)S=j}
 const local0=JSON.parse(JSON.stringify(S));
-const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){setTimeout(()=>toast('Kunde inte spara i telefonen. Lagringen är full eller avstängd.'),0);return false}};
 const PFX={diary:'d_',worries:'w_',thoughts:'t_',gad:'g_',log:'l_',exp:'x_'};
 const docId=(k,key)=>k==='profile'?'profile':PFX[k]+key.replace(/[^\w-]/g,'_');
 let db=null,base=null,synced=false;
@@ -186,7 +202,7 @@ async function connect(){
         for(const k of Object.keys(PFX))for(const key in local0[k])if(!(key in next[k])){next[k][key]=local0[k][key];db.doc(base+'/'+docId(k,key)).set({kind:k,key,v:JSON.stringify(local0[k][key])}).catch(()=>{})}
         $('#sync').textContent='Data sparas privat i ditt konto och synkas mellan dina enheter.';
       }
-      if(!synced){const m=JSON.parse(JSON.stringify(local0));if(next.profile)m.profile=next.profile;for(const k of Object.keys(PFX))Object.assign(m[k],next[k]);S=m}else S=next;
+      if(!synced){const m=JSON.parse(JSON.stringify(local0));if(next.profile)m.profile=next.profile;for(const k of Object.keys(PFX))Object.assign(m[k],next[k]);S=clean(m)}else S=clean(next);
       saveLocal();render();
     },()=>{});
   }catch(e){}
@@ -279,7 +295,8 @@ function saveSetup(){
   const old=S.profile||{};
   const cautions=CAUT.map(c=>c[0]).filter(k=>val('p_c_'+k));
   let method=val('p_m2')?'kompression':'restriktion';
-  const p=Object.assign({},old,{medName:val('p_med'),mode:'somn',wake:val('p_wake')||'07:00',method,worryTime:val('p_wt')||old.worryTime||'17:30',worryLen:Math.min(40,Math.max(10,+val('p_wl')||old.worryLen||20)),themes:document.getElementById('p_t0')?THEMES.filter((t,i)=>val('p_t'+i)):(old.themes||[]),other:document.getElementById('p_other')?val('p_other'):(old.other||''),cautions,plans:{d:val('p_ii_d'),w:val('p_ii_w'),k:val('p_ii_k')},buddy:val('p_buddy'),started:old.started||today(),hist:old.hist||[]});
+  const wk1=val('p_wake')||'07:00',wh=old.wake&&old.wake!==wk1?(old.wakeHist&&old.wakeHist.length?old.wakeHist:[{date:'2000-01-01',wake:old.wake}]).concat([{date:today(),wake:wk1}]):old.wakeHist;
+  const p=Object.assign({},old,{wakeHist:wh,medName:val('p_med').slice(0,LT),mode:'somn',wake:val('p_wake')||'07:00',method,worryTime:val('p_wt')||old.worryTime||'17:30',worryLen:Math.min(40,Math.max(10,+val('p_wl')||old.worryLen||20)),themes:document.getElementById('p_t0')?THEMES.filter((t,i)=>val('p_t'+i)):(old.themes||[]),other:document.getElementById('p_other')?val('p_other'):(old.other||''),cautions,plans:{d:val('p_ii_d').slice(0,LT),w:val('p_ii_w').slice(0,LT),k:val('p_ii_k').slice(0,LT)},buddy:val('p_buddy').slice(0,LT),started:old.started||today(),hist:old.hist||[]});
   clearDrafts('p_');editing=false;put('profile','profile',p);toast('Sparat');
 }
 let editing=false;
@@ -308,7 +325,7 @@ function hero(){
   return`<div class="hero"><div class="in"><div><p class="mute" style="margin:0 0 6px">${['Söndag','Måndag','Tisdag','Onsdag','Torsdag','Fredag','Lördag'][new Date().getDay()]} · vecka ${weekNo()} i programmet</p><div class="big">${head}</div><p style="margin-top:12px">${sub}</p>
 <div class="btns">${pl.phase!=='kör'&&pl.phase!=='bas'?'<a href="#somn"><button>Till sömnfönstret</button></a>':''}${!S.diary[today()]?'<a href="#somn"><button class="g">Fyll i natten</button></a>':''}</div></div><div>${ring()}</div></div></div>`;
 }
-const weekNo=()=>Math.floor(dayDiff(S.profile.started,today())/7)+1;
+const weekNo=()=>Math.max(1,Math.floor(dayDiff(S.profile.started,today())/7)+1);
 const TIPS=['Sängen är bara till för att sova. Läs, scrolla och oroa dig någon annanstans.','Vrid bort klockan. Att räkna timmar höjer pulsen och gör det svårare att somna.','Dagsljus inom en timme efter uppvaknandet stärker dygnsrytmen, även en mulen dag.','Koffein ligger kvar länge i kroppen: sluta med kaffe, te och energidryck minst 8 timmar före sänggåendet.','Alkohol hjälper dig att somna men ger lättare och mer avbruten sömn under andra halvan av natten.','Om du tupplurar: högst 20 minuter och före kl 15. Under sömnfönstrets första veckor: helst inte alls.','Oro är inte farligt och inget du måste lösa just nu. Parkera den till orostiden.','Undvik att kompensera en dålig natt med sovmorgon. Det försvagar sömntrycket till nästa kväll.'];
 const STAGES=[
 ['Lägg grunden','Den här veckan gör du bara tre saker: fyll i dagboken varje morgon, stig upp på samma tid varje dag, och parkera orostankar när de dyker upp. Inget mer. Dagboken blir din baslinje.'],
@@ -359,7 +376,7 @@ function checkin(){
   return'';
 }
 function idagView(){
-  const P=S.profile,wk=weekNo(),st=stages()[Math.min(wk,6)-1],T=tasks(),c=consistency(),TT=SO()?TIPS.filter(x=>!x.startsWith('Oro ')):TIPS,tip=TT[dayDiff('2026-01-01',today())%TT.length];
+  const P=S.profile,wk=weekNo(),st=stages()[Math.min(wk,6)-1],T=tasks(),c=consistency(),TT=SO()?TIPS.filter(x=>!x.startsWith('Oro ')):TIPS,tip=TT[((dayDiff('2026-01-01',today())%TT.length)+TT.length)%TT.length];
   const parked=worries().filter(w=>w.status==='parkerad').length,eow=dayDiff(P.started,today())%7===6;
   const done=T.filter(x=>x.done).length,o=oroOf(today());
   const back=c.gap>=4&&!S.diary[today()];
@@ -439,7 +456,7 @@ function diaryForm(){
 <div class="row"><div><label for="d_q">Sömnkvalitet (1–5)</label><select id="d_q">${[1,2,3,4,5].map(n=>`<option ${String(dv('d_q',d('q',3)))==String(n)?'selected':''}>${n}</option>`).join('')}</select></div></div>
 <details style="background:var(--deep);margin-top:12px"><summary>Mer (valfritt)</summary>${inp('d_nap','Tupplur igår (minuter)','number',d('nap',''),'min="0"')}
 ${cb('d_caf','Koffein efter kl 14 igår',d('caf',false))}${cb('d_alc','Alkohol igår kväll',d('alc',false))}
-${ta('d_note','Anteckning','',d('note',''))}</details>
+${ta('d_note','Anteckning (högst '+LN+' tecken)','',d('note',''))}</details>
 <p class="note" id="d_calc" aria-live="polite"></p>
 <div class="btns"><button id="saveDiary">${S.diary[date]?'Uppdatera':'Spara natten'}</button></div></div>`;
 }
@@ -448,13 +465,17 @@ function updCalc(){const el=$('#d_calc');if(!el)return;if(val('d_sol')===''||val
   const c=calc(diaryFromForm());el.textContent=c.order?'Ordningen går inte ihop: gick och la mig, släckte, vaknade sista gången och steg upp måste komma i den ordningen.':c.ok?`Det blir ${fmtD(c.tst)} sömn av ${fmtD(c.tib)} i sängen (${Math.round(c.se)} %). Stämmer det ungefär?`:'Tiderna går inte ihop. Kontrollera dem.'}
 function saveDiary(){
   const date=val('d_date')||today(),e=Object.assign({},S.diary[date]||{},diaryFromForm());
+  if(!isD(date)){toast('Välj ett giltigt datum');return}
+  let cutNote=false;if(e.note&&e.note.length>LN){e.note=e.note.slice(0,LN);cutNote=true}
+  for(const[k,[a,b]]of Object.entries(NUMR))if(val('d_'+k)!==''&&k!=='q'&&+val('d_'+k)>b){toast('Orimligt högt värde. Kontrollera minuterna och antalet.');return}
   if(date>today()){toast('Du kan inte fylla i en natt som inte har varit än');return}
   if(!e.bed||!e.wake){toast('Fyll i minst sänggående och uppvaknande');return}
   if(val('d_sol')===''||val('d_waso')===''){toast('Välj tid att somna och vaken tid');return}
   if(['d_sol','d_waso','d_wakes','d_nap'].some(id=>val(id)!==''&&!(+val(id)>=0))){toast('Minuter och antal kan inte vara negativa');return}
   const c=calc(e);if(!c.ok){toast(c.order?'Uppstigning kan inte vara före uppvaknandet, och släckt inte före sänggåendet':'Tiderna går inte ihop, kontrollera dem');return}
   if((+e.sol||0)+(+e.waso||0)>span(toMin(e.off||e.bed),toMin(e.wake))){toast('Tid att somna plus vaken tid är längre än natten. Kontrollera.');return}
-  clearDrafts('d_');put('diary',date,e);toast(`Sparat: ${fmtD(c.tst)} sömn`);
+  if(!entryOK(date,e)){toast('Något värde är felaktigt. Kontrollera natten.');return}
+  clearDrafts('d_');put('diary',date,e);toast(cutNote?`Sparat. Anteckningen var för lång och kortades till ${LN} tecken.`:`Sparat: ${fmtD(c.tst)} sömn`);
 }
 const setP=o=>put('profile','profile',Object.assign({},S.profile,o));
 function windowCard(){
@@ -483,7 +504,7 @@ ${cb('sf1','Jag har somnat ofrivilligt på dagen eller nästan somnat vid ratten
 }
 function doAdjust(){
   const pl=plan();if(pl.phase!=='justera')return;
-  if(val('sf1')||val('sf2')){clearDrafts('sf');setP({paused:true});toast('Sömnfönstret är pausat');return}
+  if(val('sf1')||val('sf2')){clearDrafts('sf');setP({paused:true,pauseHist:(S.profile.pauseHist||[]).concat([{from:today()}])});toast('Sömnfönstret är pausat');return}
   if(val('sf4')&&pl.se>=85){clearDrafts('sf');setP({done:true,windowSet:today()});toast('Bra! Behåll fönstret.');return}
   const w=adjustTo(pl,val('sf3'));clearDrafts('sf');applyWindow(w);
 }
@@ -652,16 +673,17 @@ function framView(){
   const W=worries(),wk=d=>W.filter(w=>dayDiff(dstr(new Date(w.ts)),today())<d).length;
   const sev=s=>s<5?'minimal':s<10?'mild':s<15?'måttlig':'svår';
   const nd=Math.max(1,Math.min(14,dayDiff(P0.started,today())+1)),L14=Array.from({length:nd},(_,i)=>addDays(today(),-i)),D14=L14.filter(d=>S.diary[d]),wk0=toMin(P0.wake),btx=bedtime(),ws0=(P0.hist&&P0.hist[0]&&P0.hist[0].date)||P0.windowSet,DW=D14.filter(d=>ws0&&d>ws0);
-  const upOk=D14.filter(d=>Math.abs(((toMin(S.diary[d].up||S.diary[d].wake)-wk0+720)%1440)-720)<=30).length;
-  const winAt=d=>{let w=null;for(const h of (P0.hist||[]))if(h.date<d)w=h.w;return w==null?P0.window:w},btAt=d=>wk0-winAt(d);
-  const bedOk=btx==null||!DW.length?null:DW.filter(d=>{const b0=btAt(d),bd=toMin(S.diary[d].bed);return span(b0,bd)<=720||span(bd,b0)<=15}).length;
+  const winAt=d=>{let w=null;for(const h of (P0.hist||[]))if(h.date<d)w=h.w;return w==null?P0.window:w},wakeAt=d=>{let w=null;for(const h of (P0.wakeHist||[]))if(h.date<d)w=h.wake;return toMin(w||P0.wake)},pausedAt=d=>(P0.pauseHist||[]).some(x=>x.from<d&&(!x.to||d<=x.to))||(!!P0.paused&&!(P0.pauseHist||[]).length),btAt=d=>wakeAt(d)-winAt(d);
+  const DW2=DW.filter(d=>!pausedAt(d));
+  const upOk=D14.filter(d=>{const u=toMin(S.diary[d].up||S.diary[d].wake);return u!=null&&Math.abs(((u-wakeAt(d)+720)%1440)-720)<=30}).length;
+  const bedOk=btx==null||!DW2.length?null:DW2.filter(d=>{const b0=btAt(d),bd=toMin(S.diary[d].bed);return span(b0,bd)<=720||span(bd,b0)<=15}).length;
   const wt14=L14.filter(d=>logged('worry',d)).length,oroL=L14.map(oroOf).filter(x=>x!=null),oroP=Array.from({length:14},(_,i)=>oroOf(addDays(today(),-14-i))).filter(x=>x!=null);
   const pc=(a,b)=>b?Math.round(a/b*100)+' %':'–';
   return`<section><h1>Framsteg</h1></section>
 <section class="card"><h2>Det du gör</h2><p class="s mute">Senaste ${nd} dagarna. Det här är det som driver förbättringen.</p><div class="grid" style="margin-top:8px">
 <div><div class="stat">${D14.length}/${nd}</div><p class="s mute" style="margin:0">dagar med dagbok${nd<14?' sedan start':''}</p></div>
-<div><div class="stat">${pc(upOk,D14.length)}</div><p class="s mute" style="margin:0">morgnar uppe inom 30 min från ${esc(P0.wake)}</p></div>
-${bedOk!=null?`<div><div class="stat">${pc(bedOk,DW.length)}</div><p class="s mute" style="margin:0">nätter inte i säng före fönstret</p></div>`:''}
+<div><div class="stat">${pc(upOk,D14.length)}</div><p class="s mute" style="margin:0">morgnar uppe inom 30 min från uppstigningstiden</p></div>
+${bedOk!=null?`<div><div class="stat">${pc(bedOk,DW2.length)}</div><p class="s mute" style="margin:0">nätter inte i säng före fönstret</p></div>`:''}
 ${SO()?'':`<div><div class="stat">${wt14}/${nd}</div><p class="s mute" style="margin:0">dagar med orostid</p></div>`}</div>${L14.some(d=>medOf(d))?`<p class="s mute" style="margin-top:10px">Sömnmedel ${L14.filter(d=>medOf(d)).length} av ${nd} nätter.</p>`:''}</section>
 ${SO()?'':`<section class="card"><h2>Oro per dag</h2>${oroL.length?`<p><span class="stat">${avg(oroL).toFixed(1)}</span> <span class="mute">av 10 i snitt senaste 14 dagarna${oroP.length?`, före det ${avg(oroP).toFixed(1)}`:''}</span></p>${sparkOro(28)}`:'<p class="mute">Skatta din oro på Idag varje kväll, så syns kurvan här.</p>'}</section>`}
 <section class="grid">${fig('Sömneffektivitet',m(a,'se'),m(b,'se'),x=>Math.round(x)+' %')}${fig('Sömn per natt',m(a,'tst'),m(b,'tst'),fmtD)}${fig('Tid att somna',a.length?avg(a.map(n=>+n.e.sol)):null,b.length?avg(b.map(n=>+n.e.sol)):null,x=>Math.round(x)+' min')}${SO()?'':fig('Parkerade tankar 7 dagar',wk(7),null,x=>x)}</section>
@@ -734,11 +756,11 @@ document.addEventListener('click',e=>{
   else if(ds.oro!=null)setOro(+ds.oro);
   else if(ds.dose){if(ds.dose==='annan'){medOpen=true;render()}else if(ds.dose==='0')setMed(false);else setMed({name:medName()||'Sömnmedel',dose:ds.dose})}
   else if(id==='medCancel'){medOpen=false;render()}
-  else if(id==='saveMed'){const v={name:val('m_name')||medName()||'Sömnmedel',dose:val('m_dose')};if(!v.dose){toast('Skriv dosen');return}clearDrafts('m_');if(v.name!==medName())setP({medName:v.name});setMed(v);toast('Sparat')}
-  else if(id==='saveRP'){setP({rp:val('rp_t')});clearDrafts('rp_');toast('Planen är sparad')}
+  else if(id==='saveMed'){const v={name:(val('m_name')||medName()||'Sömnmedel').slice(0,LT),dose:val('m_dose').slice(0,LT)};if(!v.dose){toast('Skriv dosen');return}clearDrafts('m_');if(v.name!==medName())setP({medName:v.name});setMed(v);toast('Sparat')}
+  else if(id==='saveRP'){setP({rp:val('rp_t').slice(0,LN)});clearDrafts('rp_');toast('Planen är sparad')}
   else if(id==='adjB')doAdjust();
-  else if(id==='pauseW'){setP({paused:true});toast('Sömnfönstret är pausat')}
-  else if(id==='resumeW'){setP({paused:false,windowSet:today()})}
+  else if(id==='pauseW'){setP({paused:true,pauseHist:(S.profile.pauseHist||[]).concat([{from:today()}])});toast('Sömnfönstret är pausat')}
+  else if(id==='resumeW'){const ph=(S.profile.pauseHist||[]).map(x=>Object.assign({},x));if(ph.length&&!ph[ph.length-1].to)ph[ph.length-1].to=today();setP({paused:false,windowSet:today(),pauseHist:ph})}
   else if(id==='resumeAdj'){setP({done:false,windowSet:today()})}
   else if(id==='restartW'){setP({windowSet:today()});toast('Ny mätvecka startad')}
   else if(id==='pacBtn'){pacer.on?stopPacer():startPacer()}
@@ -761,12 +783,24 @@ document.addEventListener('change',e=>{if(e.target.id==='p_mo1'||e.target.id==='
 
 function start(d){if(d&&d.drafts)drafts=d.drafts;route();connect();
   window.claude?.use?.('sample').then(s=>{aiOK=!!s;const b=$('#askAI');if(b)b.hidden=!aiOK;const n2=$('#aiNote');if(n2)n2.hidden=!aiOK}).catch(()=>{});
-  let day0=today();const dayCheck=()=>{if(today()!==day0){const old=day0;day0=today();const touched=Object.keys(drafts).some(k=>k.startsWith('d_')&&k!=='d_date'),de=$('#d_date');if(de)de.max=day0;if(!touched&&(!drafts.d_date||drafts.d_date===old)){delete drafts.d_date;if(de&&de.value===old)de.value=day0}const fa=document.activeElement;if(fa&&fa.closest&&fa.closest('#app')&&/INPUT|TEXTAREA|SELECT/.test(fa.tagName))pending=true;else render()}};setInterval(dayCheck,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});
+  let day0=today();const dayCheck=()=>{if(today()!==day0){const old=day0;day0=today();const touched=Object.keys(drafts).some(k=>k.startsWith('d_')&&k!=='d_date'),de=$('#d_date');if(de)de.max=day0;const dirty=touched||[...document.querySelectorAll('#app [id^="d_"]')].some(x=>x.id!=='d_date'&&(/checkbox|radio/.test(x.type)?x.checked!==x.defaultChecked:x.tagName==='SELECT'?[...x.options].some(o=>o.selected!==o.defaultSelected):x.value!==x.defaultValue));
+    if(dirty||drafts.d_date){if(!drafts.d_date)drafts.d_date=old}else if(de&&de.value===old)de.value=day0;const fa=document.activeElement;if(fa&&fa.closest&&fa.closest('#app')&&/INPUT|TEXTAREA|SELECT/.test(fa.tagName))pending=true;else render()}};setInterval(dayCheck,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});
   setInterval(()=>{if(tab==='idag'&&!pending&&!(document.activeElement?.closest?.('#app')))$('#top').innerHTML=S.profile&&!editing?hero():''},60000);
 }
 
 document.getElementById('expB').addEventListener('click',()=>{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sov-oro-backup-'+today()+'.json';a.click()});
-document.getElementById('impF').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!valid(j))throw 0;S=clean(j);saveLocal();render();toast('Säkerhetskopian är inläst')}catch(x){toast('Kopian har felaktiga uppgifter och lästes inte in. Din data är oförändrad.')}e.target.value=''});
+let impPend=null;const UNDO=KEY+'-fore-import';
+const nInfo=o=>{const k=Object.keys(o.diary||{}).sort();return k.length?`${k.length} nätter (${k[0]} till ${k[k.length-1]})`:'inga nätter'};
+function impShow(h){const el=document.getElementById('impBox');el.innerHTML=h;el.hidden=!h}
+document.getElementById('impF').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;impPend=null;
+  let j;try{if(f.size>5e6)throw 0;j=JSON.parse(await f.text())}catch(x){impShow('');toast('Filen gick inte att läsa. Din data är oförändrad.');return}
+  const why=invalidWhy(j);if(why){impShow('');toast('Kopian lästes inte in: '+why+'. Din data är oförändrad.');return}
+  impPend=j;const nf=Object.keys(j.diary).length,na=Object.keys(S.diary).length;
+  impShow(`<div class="note${nf<na?' w':''}" style="margin-top:10px"><b>Läsa in kopian?</b><br>Kopian har ${esc(nInfo(j))}.<br>Appen har nu ${esc(nInfo(S))}.<br>Allt i appen ersätts med kopian.${nf===0?'<br><b>Varning: kopian är tom. Alla nätter i appen försvinner.</b>':nf<na?`<br><b>Varning: kopian har ${na-nf} färre nätter än appen. De försvinner.</b>`:''}</div><div class="btns"><button class="sm" id="impYes">Ersätt med kopian</button><button class="sm g" id="impNo">Avbryt</button></div>`)});
+document.addEventListener('click',e=>{const id=e.target.closest('button')?.id;
+  if(id==='impNo'){impPend=null;impShow('')}
+  else if(id==='impYes'&&impPend){try{localStorage.setItem(UNDO,JSON.stringify(S))}catch(x){}S=clean(impPend);impPend=null;if(saveLocal()){render();impShow('<div class="note">Kopian är inläst.</div><div class="btns"><button class="sm g" id="impUndo">Ångra inläsningen</button></div>');toast('Säkerhetskopian är inläst')}}
+  else if(id==='impUndo'){try{const j=JSON.parse(localStorage.getItem(UNDO));if(!j)throw 0;S=clean(j);if(saveLocal()){localStorage.removeItem(UNDO);render();impShow('');toast('Inläsningen är ångrad')}}catch(x){toast('Kunde inte ångra')}}});
 document.getElementById('impB')?.addEventListener('click',()=>{try{const j=JSON.parse(document.getElementById('impT').value);if(!valid(j))throw 0;S=clean(j);saveLocal();document.getElementById('impT').value='';render();toast('Data inläst')}catch(x){toast('Det gick inte att läsa det inklistrade')}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 try{navigator.storage?.persist?.()}catch(e){}
