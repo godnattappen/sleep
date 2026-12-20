@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Sov och oroa dig mindre</title>
-<meta name="claude:search" content="En personlig KBT-app för bättre sömn och mindre oro. Man fyller i en sömndagbok varje morgon, får ett sömnfönster som justeras veckovis, parkerar orostankar till en bestämd orostid, granskar tankar och följer sina framsteg. Mörkt nattema med en 24-timmarsklocka som visar kvällens sömnfönster. Liknar digitala KBT-I-program och sömndagböcker.">
+<title>Sov bättre</title>
+<meta name="claude:search" content="En personlig sömnapp byggd på KBT för insomni. Man fyller i en sömndagbok varje morgon, får ett sömnfönster som justeras veckovis och följer sina framsteg. Mörkt nattema med en 24-timmarsklocka.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0e0b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Sov & oro">
+<meta name="apple-mobile-web-app-title" content="Sov bättre">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
 :root{color-scheme:dark;--bg:#16132b;--deep:#0e0b20;--panel:#221d3f;--line:#3a3361;--ink:#f3efe6;--mute:#bdb6dc;--acc:#ff9473;--sup:#ab9ff5;--ok:#86dcb5;--warn:#ffd27a}
@@ -89,18 +89,18 @@ footer{max-width:1100px;margin:auto;padding:20px 16px 40px;color:var(--mute);fon
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header><div class="bar"><div class="brand">Sov och oroa dig mindre</div>
+<header><div class="bar"><div class="brand">Sov bättre</div>
 <nav id="nav">
-<a href="#idag">Idag</a><a href="#somn">Sömn</a><a href="#oro">Oro</a><a href="#kvall">Kväll</a><a href="#framsteg">Framsteg</a><a href="#lar">Lär dig</a>
+<a href="#idag">Idag</a><a href="#somn">Sömn</a><a href="#kvall">Kväll</a><a href="#framsteg">Framsteg</a><a href="#lar">Lär dig</a>
 </nav></div></header>
 <div id="top"></div>
 <main id="app"><p class="mute">Laddar…</p></main>
 <footer>
 <p><b>Akut hjälp:</b> ring 112. Vid självmordstankar: Självmordslinjen 90101 (Mind) dygnet runt. Rådgivning och vård: 1177. Vid akut psykisk försämring: psykiatrisk akutmottagning.</p>
-<p>Appen bygger på KBT för insomni (KBT-I) och KBT för oro (orosparkering, problemlösning, tankegranskning, osäkerhetsträning). Den ersätter inte vård. Sök vård om du snarkar högt eller har andningsuppehåll, har obehag i benen på kvällen, eller om sömnen eller oron inte blir bättre efter 6–8 veckor.</p>
+<p>Appen bygger på KBT för insomni (KBT-I): sömndagbok, sömnfönster, regler för sängen och avslappning. Den ersätter inte vård. Sök vård om du snarkar högt eller har andningsuppehåll, har obehag i benen på kvällen, eller om sömnen inte blir bättre efter 6–8 veckor.</p>
 <p id="sync" class="s">All data sparas bara i den här telefonen. Gör en säkerhetskopia ibland.</p>
 <div class="btns"><button class="g sm" id="expB">Spara säkerhetskopia</button><label class="g sm" style="display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:12px;padding:6px 12px;margin:0;color:var(--ink);cursor:pointer">Läs in kopia<input type="file" id="impF" accept="application/json" hidden></label></div>
-<details style="margin-top:10px"><summary>Flytta data hit från Claude-versionen</summary><p class="s">Tryck på "Kopiera all data" i Claude-versionen och klistra in här. Det ersätter det som finns i den här appen.</p><textarea id="impT" placeholder="Klistra in här"></textarea><div class="btns" style="margin-bottom:12px"><button class="sm" id="impB">Läs in</button></div></details>
+
 </footer>
 <div id="toast" role="status"></div>
 <script>
@@ -216,9 +216,6 @@ function setupView(){
   const P=S.profile||{wake:'07:00',method:'restriktion',worryTime:'17:30',worryLen:20,themes:[],cautions:[],other:''};
   return `<section><h1>${S.profile?'Inställningar':'Välkommen'}</h1>
 <p class="mute">${S.profile?'Ändra dina inställningar. Ditt sömnfönster och din historik ligger kvar.':'Tre minuter för att anpassa programmet till dig. Du kan ändra allt senare.'}</p>
-<div class="card" style="margin-bottom:16px"><h3>Vad vill du använda appen till?</h3>
-<label class="chk"><input type="radio" name="p_mo" id="p_mo1" ${dv('p_mo1',P.mode!=='somn')?'checked':''}>Sömn och oro</label>
-<label class="chk"><input type="radio" name="p_mo" id="p_mo2" ${dv('p_mo2',P.mode==='somn')?'checked':''}>Bara sömn</label></div>
 <div class="grid">
 <div class="card"><h3>Sömn</h3>
 ${inp('p_wake','Uppstigningstid, samma alla dagar (även helger)','time',P.wake)}
@@ -229,7 +226,7 @@ ${inp('p_wake','Uppstigningstid, samma alla dagar (även helger)','time',P.wake)
 <label>Stämmer något av detta?</label>
 ${CAUT.map(([k,t])=>cb('p_c_'+k,t,P.cautions.includes(k))).join('')}
 </div>
-${dv('p_mo2',P.mode==='somn')?'':`<div class="card"><h3>Oro</h3>
+${true?'':`<div class="card"><h3>Oro</h3>
 <div class="row">${inp('p_wt','Daglig orostid, start','time',P.worryTime)}${inp('p_wl','Längd (minuter)','number',P.worryLen,'min="10" max="40"')}</div>
 <p class="s mute">Välj en tid på eftermiddagen eller tidig kväll, minst 3 timmar före sänggåendet, när du kan sitta ostört.</p>
 <label>Vad brukar du oroa dig för?</label>
@@ -238,7 +235,7 @@ ${inp('p_other','Annat','text',P.other)}
 </div>`}
 <div class="card"><h3>Om-så-planer</h3><p class="s mute">Det som oftast fäller ett program är att man glömmer eller skjuter upp. Koppla varje vana till något du redan gör varje dag. Att bestämma exakt när och var ökar tydligt chansen att det blir av.</p>
 ${inp('p_ii_d','Sömndagboken: När jag …','text',(P.plans||{}).d||'','placeholder="har satt på kaffet"')}
-${dv('p_mo2',P.mode==='somn')?'':inp('p_ii_w','Orostiden: När jag …','text',(P.plans||{}).w||'','placeholder="har kommit hem från jobbet"')}
+${true?'':inp('p_ii_w','Orostiden: När jag …','text',(P.plans||{}).w||'','placeholder="har kommit hem från jobbet"')}
 ${inp('p_ii_k','Nedvarvning: När jag …','text',(P.plans||{}).k||'','placeholder="har borstat tänderna"')}
 ${inp('p_med','Sömnmedel du tar regelbundet (valfritt, t.ex. Imovane)','text',P.medName!=null?P.medName:(P.mode==='somn'||!S.profile?'':'Imovane'))}
 ${inp('p_buddy','Någon du stämmer av med varje vecka (valfritt)','text',P.buddy||'','placeholder="t.ex. mamma"')}
@@ -250,7 +247,7 @@ function saveSetup(){
   const old=S.profile||{};
   const cautions=CAUT.map(c=>c[0]).filter(k=>val('p_c_'+k));
   let method=val('p_m2')?'kompression':'restriktion';
-  const p=Object.assign({},old,{medName:val('p_med'),mode:val('p_mo2')?'somn':'alla',wake:val('p_wake')||'07:00',method,worryTime:val('p_wt')||old.worryTime||'17:30',worryLen:Math.min(40,Math.max(10,+val('p_wl')||old.worryLen||20)),themes:document.getElementById('p_t0')?THEMES.filter((t,i)=>val('p_t'+i)):(old.themes||[]),other:document.getElementById('p_other')?val('p_other'):(old.other||''),cautions,plans:{d:val('p_ii_d'),w:val('p_ii_w'),k:val('p_ii_k')},buddy:val('p_buddy'),started:old.started||today(),hist:old.hist||[]});
+  const p=Object.assign({},old,{medName:val('p_med'),mode:'somn',wake:val('p_wake')||'07:00',method,worryTime:val('p_wt')||old.worryTime||'17:30',worryLen:Math.min(40,Math.max(10,+val('p_wl')||old.worryLen||20)),themes:document.getElementById('p_t0')?THEMES.filter((t,i)=>val('p_t'+i)):(old.themes||[]),other:document.getElementById('p_other')?val('p_other'):(old.other||''),cautions,plans:{d:val('p_ii_d'),w:val('p_ii_w'),k:val('p_ii_k')},buddy:val('p_buddy'),started:old.started||today(),hist:old.hist||[]});
   clearDrafts('p_');editing=false;put('profile','profile',p);toast('Sparat');
 }
 let editing=false;
@@ -287,7 +284,7 @@ const STAGES=[
 ['Granska tankarna','När en tanke fastnar på orostiden: använd tankegranskningen under Oro.'],
 ['Träna på osäkerhet','Gör ett litet osäkerhetsexperiment om dagen och klättra på stegen under Oro. Fortsätt med allt annat.'],
 ['Håll i och planera för motgångar','Skriv din plan för dåliga nätter nedan. Alla får dåliga nätter ibland; det som avgör är vad man gör då.']];
-const SO=()=>!!(S.profile&&S.profile.mode==='somn');
+const SO=()=>true;
 const SSTAGES=[['Lägg grunden','Den här veckan gör du två saker: fyll i dagboken varje morgon och stig upp på samma tid varje dag. Inget mer. Dagboken blir din baslinje.'],['Sömnfönstret','Nu startar sömnfönstret under Sömn. De här veckorna kräver mest. Tröttheten är ett tecken på att det verkar, inte på att det misslyckas.'],['Lugnare kvällar','Lägg in en fast nedvarvningstimme och prova andningen eller avslappningen under Kväll.'],['Avslappning','Träna avslappning dagligen, dagtid eller tidig kväll. Fortsätt med dagboken och den fasta uppstigningen.'],['Håll i','Fortsätt justera sömnfönstret tills du sover bra och är pigg nog på dagen.'],['Håll i och planera för motgångar','Skriv din plan för dåliga nätter nedan. Alla får dåliga nätter ibland; det som avgör är vad man gör då.']];
 const stages=()=>SO()?SSTAGES:STAGES;
 const logged=(k,d=today())=>!!(S.log[d]&&S.log[d][k]);
@@ -360,7 +357,7 @@ function sparkOro(days){
 }
 function reminders(){
   const P=S.profile,bt=bedtime();
-  return[['Sömndagboken (1 min)',toMin(P.wake)+10,5,'Fyll i natten i appen Sov & oro.'],['Orostid',toMin(P.worryTime),P.worryLen,'Gå igenom parkerade orostankar.'],['Börja varva ner',(bt??toMin('23:00'))-60,10,'Dämpa ljuset. Snurrar något: parkera det till i morgon.']];
+  return[['Sömndagboken (1 min)',toMin(P.wake)+10,5,'Fyll i natten i appen Sov bättre.'],['Orostid',toMin(P.worryTime),P.worryLen,'Gå igenom parkerade orostankar.'],['Börja varva ner',(bt??toMin('23:00'))-60,10,'Dämpa ljuset. Snurrar något: parkera det till i morgon.']];
 }
 const remList=()=>reminders().filter(r=>!(SO()&&r[0]==='Orostid'));
 function remindersHTML(){
@@ -661,7 +658,7 @@ function render(){
   const a=document.activeElement;
   if(a&&a.closest&&a.closest('#app')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){pending=true;return}
   pending=false;
-  {const bn=SO()?'Sov bättre':'Sov och oroa dig mindre';const be=$('.brand');if(be&&be.textContent!==bn){be.textContent=bn;document.title=bn}}
+  {const bn='Sov bättre';const be=$('.brand');if(be&&be.textContent!==bn){be.textContent=bn;document.title=bn}}
   $$('#nav a').forEach(x=>{x.classList.toggle('on',x.getAttribute('href')==='#'+tab);if(x.getAttribute('href')==='#oro')x.style.display=SO()?'none':''});
   if(!S.profile||editing){$('#top').innerHTML='';$('#app').innerHTML=setupView();return}
   $('#top').innerHTML=tab==='idag'?hero():'';
@@ -729,7 +726,7 @@ function start(d){if(d&&d.drafts)drafts=d.drafts;route();connect();
 
 document.getElementById('expB').addEventListener('click',()=>{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sov-oro-backup-'+today()+'.json';a.click()});
 document.getElementById('impF').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j||typeof j!=='object'||!('diary' in j))throw 0;S=Object.assign(empty(),j);saveLocal();render();toast('Säkerhetskopian är inläst')}catch(x){toast('Filen gick inte att läsa')}e.target.value=''});
-document.getElementById('impB').addEventListener('click',()=>{try{const j=JSON.parse(document.getElementById('impT').value);if(!j||typeof j!=='object'||!('diary' in j))throw 0;S=Object.assign(empty(),j);saveLocal();document.getElementById('impT').value='';render();toast('Data inläst')}catch(x){toast('Det gick inte att läsa det inklistrade')}});
+document.getElementById('impB')?.addEventListener('click',()=>{try{const j=JSON.parse(document.getElementById('impT').value);if(!j||typeof j!=='object'||!('diary' in j))throw 0;S=Object.assign(empty(),j);saveLocal();document.getElementById('impT').value='';render();toast('Data inläst')}catch(x){toast('Det gick inte att läsa det inklistrade')}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 try{navigator.storage?.persist?.()}catch(e){}
 const H=window.claude?.hot;H?.ready?H.ready(start):start(H?.data??{});
