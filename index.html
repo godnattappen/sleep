@@ -128,13 +128,22 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clea
 const KEY='kbt-sov-oro-v1';
 const empty=()=>({profile:null,diary:{},worries:{},thoughts:{},gad:{},log:{},exp:{}});
 let S=empty();
-try{const j=JSON.parse(localStorage.getItem(KEY));if(j)S=Object.assign(empty(),j)}catch(e){}
+const isObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+function valid(j){if(!isObj(j)||!isObj(j.diary))return false;for(const k of ['worries','thoughts','gad','log','exp'])if(k in j&&j[k]!=null&&!isObj(j[k]))return false;
+  if(j.profile!=null&&(!isObj(j.profile)||typeof j.profile.wake!=='string'||!/^\d\d:\d\d$/.test(j.profile.wake)))return false;
+  for(const d in j.diary){const e=j.diary[d];if(!/^\d{4}-\d\d-\d\d$/.test(d)||!isObj(e))return false}return true}
+function clean(j){const o=empty();for(const k in o){if(k==='profile')o.profile=isObj(j.profile)?j.profile:null;else if(isObj(j[k]))o[k]=j[k]}
+  if(o.profile){o.profile=Object.assign({},o.profile);if(!Array.isArray(o.profile.cautions))o.profile.cautions=[];if(!o.profile.started)o.profile.started=today();if(o.profile.window!=null){const w=+o.profile.window;o.profile.window=w>0?Math.max(330,Math.min(600,w)):null}}
+  for(const d in o.diary)if(!isObj(o.diary[d]))delete o.diary[d];for(const d in o.log)if(!isObj(o.log[d]))delete o.log[d];return o}
+const readLocal=()=>{try{const j=JSON.parse(localStorage.getItem(KEY));return j&&isObj(j)?clean(j):null}catch(e){return null}};
+{const j=readLocal();if(j)S=j}
 const local0=JSON.parse(JSON.stringify(S));
 const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const PFX={diary:'d_',worries:'w_',thoughts:'t_',gad:'g_',log:'l_',exp:'x_'};
 const docId=(k,key)=>k==='profile'?'profile':PFX[k]+key.replace(/[^\w-]/g,'_');
 let db=null,base=null,synced=false;
 async function put(kind,key,val){
+  if(!synced){const j=readLocal();if(j)S=j}
   if(kind==='profile')S.profile=val;else if(val==null)delete S[kind][key];else S[kind][key]=val;
   saveLocal();render();
   if(db&&synced){try{const ref=db.doc(base+'/'+docId(kind,key));if(val==null)await ref.delete();else await ref.set({kind,key,v:JSON.stringify(val)})}catch(e){toast('Kunde inte synka – sparat lokalt')}}
@@ -166,6 +175,7 @@ function calc(e){
   const B=toMin(e.bed),L=toMin(e.off||e.bed),F=toMin(e.wake),O=toMin(e.up||e.wake);
   if(B==null||F==null||O==null)return{ok:false};
   const tib=span(B,O);if(tib<60||tib>1200)return{ok:false};
+  if(!(span(B,L)<=span(B,F)&&span(B,F)<=tib))return{ok:false,order:true};
   const tst=Math.max(0,Math.min(tib,span(L,F)-(+e.sol||0)-(+e.waso||0)));
   return{ok:true,tib,tst,se:tst/tib*100};
 }
@@ -179,7 +189,7 @@ function plan(){
   if(!P.window){
     if(N.length<7)return{phase:'bas',have:N.length};
     const l=N.slice(-7),tst=avg(l.map(n=>n.tst)),tib=avg(l.map(n=>n.tib)),se=avg(l.map(n=>n.se));
-    let w;if(se>=85)w=r15(tib);else if(P.method==='restriktion')w=Math.max(330,r15(tst));else w=Math.max(330,r15(tst),r5(tib-0.2*(tib-tst)));
+    let w;if(se>=85)w=Math.max(330,Math.min(600,r15(tib)));else if(P.method==='restriktion')w=Math.max(330,r15(tst));else w=Math.max(330,r15(tst),r5(tib-0.2*(tib-tst)));
     return{phase:'start',w,tst,tib,se};
   }
   if(P.done)return{phase:'klar'};
@@ -206,7 +216,7 @@ const clearDrafts=p=>{for(const k in drafts)if(k.startsWith(p))delete drafts[k]}
 const val=id=>{const e=document.getElementById(id);return e?(/checkbox|radio/.test(e.type)?e.checked:e.value.trim()):''};
 const dv=(id,def)=>id in drafts?drafts[id]:def;
 const inp=(id,lab,type,def,extra='')=>`<div><label for="${id}">${lab}</label><input id="${id}" type="${type}" value="${esc(dv(id,def??''))}" ${extra}></div>`;
-const ta=(id,lab,ph='')=>`<div><label for="${id}">${lab}</label><textarea id="${id}" placeholder="${esc(ph)}">${esc(dv(id,''))}</textarea></div>`;
+const ta=(id,lab,ph='',def='')=>`<div><label for="${id}">${lab}</label><textarea id="${id}" placeholder="${esc(ph)}">${esc(dv(id,def))}</textarea></div>`;
 const cb=(id,lab,def=false)=>`<label class="chk"><input id="${id}" type="checkbox" ${dv(id,def)?'checked':''}>${lab}</label>`;
 
 /* ---------- vyer ---------- */
@@ -331,7 +341,7 @@ function idagView(){
   const parked=worries().filter(w=>w.status==='parkerad').length,eow=dayDiff(P.started,today())%7===6;
   const done=T.filter(x=>x.done).length,o=oroOf(today());
   const back=c.gap>=4&&!S.diary[today()];
-  return`${back?`<section class="card hi"><h2>Välkommen tillbaka</h2><p>Det har gått ${c.gap} dagar sedan senaste dagboken. Inget att ta igen. Börja med dagens dagbok och den fasta uppstigningen, så är du igång.${P.window&&!blocked()?' Sömnfönstret ligger kvar. Nästa justering väntar tills du har loggat några nätter igen.':''}</p></section>`:''}
+  return`${back?`<section class="card hi"><h2>Välkommen tillbaka</h2><p>Det har gått ${c.gap} dagar sedan senaste dagboken. Inget att ta igen. Börja med dagens dagbok och den fasta uppstigningen, så är du igång.${P.window&&!blocked()?(()=>{const q=plan();return q.phase==='justera'?' Sömnfönstret ligger kvar, och veckans justering väntar under Sömn.':q.gap?' Sömnfönstret ligger kvar. Starta en ny mätvecka under Sömn, så justeras det på färska nätter.':' Sömnfönstret ligger kvar. Nästa justering görs när du har loggat minst 5 nätter igen.'})():''}</p></section>`:''}
 ${checkin()}
 <section class="card hi"><p class="s mute" style="margin:0">Vecka ${wk}: veckans fokus</p><h2 style="margin-top:4px">${st[0]}</h2><p style="margin:0">${st[1]}</p>
 ${wk>=6?`${ta('rp_t','Min plan efter ett par dåliga nätter',(P.rp||'Fortsätt stiga upp på samma tid. Gå inte och lägg mig tidigare för att ta igen. Fyll i dagboken en vecka; om det inte vänder startar jag sömnfönstret igen.'))}<div class="btns"><button class="g sm" id="saveRP">Spara planen</button></div>`:''}</section>
@@ -407,18 +417,20 @@ function diaryForm(){
 <div class="row"><div><label for="d_q">Sömnkvalitet (1–5)</label><select id="d_q">${[1,2,3,4,5].map(n=>`<option ${String(dv('d_q',d('q',3)))==String(n)?'selected':''}>${n}</option>`).join('')}</select></div></div>
 <details style="background:var(--deep);margin-top:12px"><summary>Mer (valfritt)</summary>${inp('d_nap','Tupplur igår (minuter)','number',d('nap',''),'min="0"')}
 ${cb('d_caf','Koffein efter kl 14 igår',d('caf',false))}${cb('d_alc','Alkohol igår kväll',d('alc',false))}
-${ta('d_note','Anteckning')}</details>
+${ta('d_note','Anteckning','',d('note',''))}</details>
 <p class="note" id="d_calc" aria-live="polite"></p>
 <div class="btns"><button id="saveDiary">${S.diary[date]?'Uppdatera':'Spara natten'}</button></div></div>`;
 }
-function diaryFromForm(){return{bed:val('d_bed'),off:val('d_off')||val('d_bed'),sol:+val('d_sol')||0,wakes:+val('d_wakes')||0,waso:+val('d_waso')||0,wake:val('d_wake'),up:val('d_up')||val('d_wake'),q:+val('d_q')||3,nap:+val('d_nap')||0,caf:val('d_caf'),alc:val('d_alc'),med:val('d_med'),note:val('d_note'),saved:Date.now()}}
+function diaryFromForm(){return{bed:val('d_bed'),off:val('d_off')||val('d_bed'),sol:+val('d_sol')||0,wakes:+val('d_wakes')||0,waso:+val('d_waso')||0,wake:val('d_wake'),up:val('d_up')||val('d_wake'),q:+val('d_q')||3,nap:+val('d_nap')||0,caf:val('d_caf'),alc:val('d_alc'),note:val('d_note'),saved:Date.now()}}
 function updCalc(){const el=$('#d_calc');if(!el)return;if(val('d_sol')===''||val('d_waso')===''){el.textContent='Välj hur länge det tog att somna och hur länge du var vaken, så räknas din sömn ut.';return}
-  const c=calc(diaryFromForm());el.textContent=c.ok?`Det blir ${fmtD(c.tst)} sömn av ${fmtD(c.tib)} i sängen (${Math.round(c.se)} %). Stämmer det ungefär?`:'Tiderna går inte ihop. Kontrollera dem.'}
+  const c=calc(diaryFromForm());el.textContent=c.order?'Ordningen går inte ihop: gick och la mig, släckte, vaknade sista gången och steg upp måste komma i den ordningen.':c.ok?`Det blir ${fmtD(c.tst)} sömn av ${fmtD(c.tib)} i sängen (${Math.round(c.se)} %). Stämmer det ungefär?`:'Tiderna går inte ihop. Kontrollera dem.'}
 function saveDiary(){
-  const date=val('d_date')||today(),e=diaryFromForm();
+  const date=val('d_date')||today(),e=Object.assign({},S.diary[date]||{},diaryFromForm());
+  if(date>today()){toast('Du kan inte fylla i en natt som inte har varit än');return}
   if(!e.bed||!e.wake){toast('Fyll i minst sänggående och uppvaknande');return}
   if(val('d_sol')===''||val('d_waso')===''){toast('Välj tid att somna och vaken tid');return}
-  const c=calc(e);if(!c.ok){toast('Tiderna går inte ihop, kontrollera dem');return}
+  const c=calc(e);if(!c.ok){toast(c.order?'Uppstigning kan inte vara före uppvaknandet, och släckt inte före sänggåendet':'Tiderna går inte ihop, kontrollera dem');return}
+  if((+e.sol||0)+(+e.waso||0)>span(toMin(e.off||e.bed),toMin(e.wake))){toast('Tid att somna plus vaken tid är längre än natten. Kontrollera.');return}
   clearDrafts('d_');put('diary',date,e);toast(`Sparat: ${fmtD(c.tst)} sömn`);
 }
 const setP=o=>put('profile','profile',Object.assign({},S.profile,o));
@@ -452,7 +464,7 @@ function doAdjust(){
   if(val('sf4')&&pl.se>=85){clearDrafts('sf');setP({done:true,windowSet:today()});toast('Bra! Behåll fönstret.');return}
   const w=adjustTo(pl,val('sf3'));clearDrafts('sf');applyWindow(w);
 }
-function applyWindow(w){const P=Object.assign({},S.profile);P.hist=(P.hist||[]).concat([{date:today(),w}]);P.window=w;P.windowSet=today();put('profile','profile',P);toast('Sömnfönstret: '+fmtT(toMin(P.wake)-w)+'–'+P.wake)}
+function applyWindow(w){w=Math.max(330,Math.min(600,r5(+w)||330));const P=Object.assign({},S.profile);P.hist=(P.hist||[]).concat([{date:today(),w}]);P.window=w;P.windowSet=today();put('profile','profile',P);toast('Sömnfönstret: '+fmtT(toMin(P.wake)-w)+'–'+P.wake)}
 function somnView(){
   const N=nights().slice(-14).reverse();
   return`<section><h1>Sömn</h1></section><section class="grid">${diaryForm()}${windowCard()}</section>
@@ -616,17 +628,17 @@ function framView(){
   const lastG=G.slice(-1)[0],gDue=!lastG||dayDiff(lastG[0],today())>=14;
   const W=worries(),wk=d=>W.filter(w=>dayDiff(dstr(new Date(w.ts)),today())<d).length;
   const sev=s=>s<5?'minimal':s<10?'mild':s<15?'måttlig':'svår';
-  const L14=Array.from({length:14},(_,i)=>addDays(today(),-i)),D14=L14.filter(d=>S.diary[d]),wk0=toMin(P0.wake),btx=bedtime();
+  const nd=Math.max(1,Math.min(14,dayDiff(P0.started,today())+1)),L14=Array.from({length:nd},(_,i)=>addDays(today(),-i)),D14=L14.filter(d=>S.diary[d]),wk0=toMin(P0.wake),btx=bedtime(),ws0=(P0.hist&&P0.hist[0]&&P0.hist[0].date)||P0.windowSet,DW=D14.filter(d=>ws0&&d>ws0);
   const upOk=D14.filter(d=>Math.abs(((toMin(S.diary[d].up||S.diary[d].wake)-wk0+720)%1440)-720)<=30).length;
-  const bedOk=btx==null?null:D14.filter(d=>span(btx,toMin(S.diary[d].bed))<=720||span(toMin(S.diary[d].bed),btx)<=15).length;
+  const bedOk=btx==null||!DW.length?null:DW.filter(d=>span(btx,toMin(S.diary[d].bed))<=720||span(toMin(S.diary[d].bed),btx)<=15).length;
   const wt14=L14.filter(d=>logged('worry',d)).length,oroL=L14.map(oroOf).filter(x=>x!=null),oroP=Array.from({length:14},(_,i)=>oroOf(addDays(today(),-14-i))).filter(x=>x!=null);
   const pc=(a,b)=>b?Math.round(a/b*100)+' %':'–';
   return`<section><h1>Framsteg</h1></section>
-<section class="card"><h2>Det du gör</h2><p class="s mute">Senaste 14 dagarna. Det här är det som driver förbättringen.</p><div class="grid" style="margin-top:8px">
-<div><div class="stat">${D14.length}/14</div><p class="s mute" style="margin:0">dagar med dagbok</p></div>
+<section class="card"><h2>Det du gör</h2><p class="s mute">Senaste ${nd} dagarna. Det här är det som driver förbättringen.</p><div class="grid" style="margin-top:8px">
+<div><div class="stat">${D14.length}/${nd}</div><p class="s mute" style="margin:0">dagar med dagbok${nd<14?' sedan start':''}</p></div>
 <div><div class="stat">${pc(upOk,D14.length)}</div><p class="s mute" style="margin:0">morgnar uppe inom 30 min från ${esc(P0.wake)}</p></div>
-${bedOk!=null?`<div><div class="stat">${pc(bedOk,D14.length)}</div><p class="s mute" style="margin:0">nätter inte i säng före fönstret</p></div>`:''}
-${SO()?'':`<div><div class="stat">${wt14}/14</div><p class="s mute" style="margin:0">dagar med orostid</p></div>`}</div>${L14.some(d=>medOf(d))?`<p class="s mute" style="margin-top:10px">Sömnmedel ${L14.filter(d=>medOf(d)).length} av 14 nätter.</p>`:''}</section>
+${bedOk!=null?`<div><div class="stat">${pc(bedOk,DW.length)}</div><p class="s mute" style="margin:0">nätter inte i säng före fönstret</p></div>`:''}
+${SO()?'':`<div><div class="stat">${wt14}/${nd}</div><p class="s mute" style="margin:0">dagar med orostid</p></div>`}</div>${L14.some(d=>medOf(d))?`<p class="s mute" style="margin-top:10px">Sömnmedel ${L14.filter(d=>medOf(d)).length} av ${nd} nätter.</p>`:''}</section>
 ${SO()?'':`<section class="card"><h2>Oro per dag</h2>${oroL.length?`<p><span class="stat">${avg(oroL).toFixed(1)}</span> <span class="mute">av 10 i snitt senaste 14 dagarna${oroP.length?`, före det ${avg(oroP).toFixed(1)}`:''}</span></p>${sparkOro(28)}`:'<p class="mute">Skatta din oro på Idag varje kväll, så syns kurvan här.</p>'}</section>`}
 <section class="grid">${fig('Sömneffektivitet',m(a,'se'),m(b,'se'),x=>Math.round(x)+' %')}${fig('Sömn per natt',m(a,'tst'),m(b,'tst'),fmtD)}${fig('Tid att somna',a.length?avg(a.map(n=>+n.e.sol)):null,b.length?avg(b.map(n=>+n.e.sol)):null,x=>Math.round(x)+' min')}${SO()?'':fig('Parkerade tankar 7 dagar',wk(7),null,x=>x)}</section>
 <section class="card"><h2>Sömneffektivitet per natt</h2>${l14.length?`<div class="bars">${l14.map(n=>`<div class="b ${n.se>=85?'ok':n.se<75?'lo':''}" style="height:${Math.max(2,n.se)}%" title="${Math.round(n.se)} %"></div>`).join('')}<div class="ref" style="bottom:85%"><span>85 %</span></div></div><div class="xl">${l14.map(n=>`<span>${shortDate(n.date)}</span>`).join('')}</div><p class="s mute" style="margin-top:10px">Mål: 85 % eller mer. Det är andelen av tiden i sängen som du faktiskt sover.</p>`:'<p class="mute">Logga några nätter så syns kurvan här.</p>'}</section>
@@ -669,6 +681,7 @@ function render(){
   updCalc();
   if(tab==='kvall'&&pacer.on){pacer.on=false;clearTimeout(pacer.t);startPacer()}
 }
+addEventListener('storage',e=>{if(e.key!==KEY||synced)return;const j=readLocal();if(!j)return;S=j;if(document.activeElement?.closest?.('#app')&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))pending=true;else render()});
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pending)render()},0));
 function route(){document.activeElement?.blur?.();pending=false;const h=location.hash.slice(1);tab=['idag','somn','oro','kvall','framsteg','lar'].includes(h)?h:'idag';if(tab==='oro'&&SO())tab='idag';editing=false;render();window.scrollTo(0,0)}
 addEventListener('hashchange',route);
@@ -723,12 +736,13 @@ document.addEventListener('change',e=>{if(e.target.id==='p_mo1'||e.target.id==='
 
 function start(d){if(d&&d.drafts)drafts=d.drafts;route();connect();
   window.claude?.use?.('sample').then(s=>{aiOK=!!s;const b=$('#askAI');if(b)b.hidden=!aiOK;const n2=$('#aiNote');if(n2)n2.hidden=!aiOK}).catch(()=>{});
+  let day0=today();const dayCheck=()=>{if(today()!==day0){day0=today();clearDrafts('d_');if(!pending&&!(document.activeElement?.closest?.('#app')))render()}};setInterval(dayCheck,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});
   setInterval(()=>{if(tab==='idag'&&!pending&&!(document.activeElement?.closest?.('#app')))$('#top').innerHTML=S.profile&&!editing?hero():''},60000);
 }
 
 document.getElementById('expB').addEventListener('click',()=>{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sov-oro-backup-'+today()+'.json';a.click()});
-document.getElementById('impF').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j||typeof j!=='object'||!('diary' in j))throw 0;S=Object.assign(empty(),j);saveLocal();render();toast('Säkerhetskopian är inläst')}catch(x){toast('Filen gick inte att läsa')}e.target.value=''});
-document.getElementById('impB')?.addEventListener('click',()=>{try{const j=JSON.parse(document.getElementById('impT').value);if(!j||typeof j!=='object'||!('diary' in j))throw 0;S=Object.assign(empty(),j);saveLocal();document.getElementById('impT').value='';render();toast('Data inläst')}catch(x){toast('Det gick inte att läsa det inklistrade')}});
+document.getElementById('impF').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!valid(j))throw 0;S=clean(j);saveLocal();render();toast('Säkerhetskopian är inläst')}catch(x){toast('Filen gick inte att läsa')}e.target.value=''});
+document.getElementById('impB')?.addEventListener('click',()=>{try{const j=JSON.parse(document.getElementById('impT').value);if(!valid(j))throw 0;S=clean(j);saveLocal();document.getElementById('impT').value='';render();toast('Data inläst')}catch(x){toast('Det gick inte att läsa det inklistrade')}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 try{navigator.storage?.persist?.()}catch(e){}
 const H=window.claude?.hot;H?.ready?H.ready(start):start(H?.data??{});
