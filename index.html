@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sov och oroa dig mindre</title>
+<meta name="claude:search" content="En personlig KBT-app för bättre sömn och mindre oro. Man fyller i en sömndagbok varje morgon, får ett sömnfönster som justeras veckovis, parkerar orostankar till en bestämd orostid, granskar tankar och följer sina framsteg. Mörkt nattema med en 24-timmarsklocka som visar kvällens sömnfönster. Liknar digitala KBT-I-program och sömndagböcker.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e0b20">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sov & oro">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{color-scheme:dark;--bg:#16132b;--deep:#0e0b20;--panel:#221d3f;--line:#3a3361;--ink:#f3efe6;--mute:#bdb6dc;--acc:#ff9473;--sup:#ab9ff5;--ok:#86dcb5;--warn:#ffd27a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:-apple-system,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(30px,5vw,44px)}h2{font-size:clamp(22px,3.4vw,28px)}h3{font-size:19px}
+p{margin:0 0 .8em}a{color:var(--sup)}
+header{padding-top:env(safe-area-inset-top);background:var(--deep);position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+.bar{max-width:1100px;margin:auto;padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{font-family:-apple-system,system-ui,sans-serif;font-weight:600;font-size:18px;margin-right:auto}
+nav{display:flex;gap:4px;overflow-x:auto;max-width:100%}
+nav a{flex:none;color:var(--mute);text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:500;min-height:44px;display:flex;align-items:center}
+nav a.on{background:var(--panel);color:var(--ink)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1100px;margin:auto;padding:20px 16px 60px}
+.hero{background:var(--deep);border-bottom:1px solid var(--line)}
+.hero .in{max-width:1100px;margin:auto;padding:24px 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:center}
+@media(max-width:760px){.hero .in{grid-template-columns:minmax(0,1fr)}}
+.big{font-family:-apple-system,system-ui,sans-serif;font-size:clamp(40px,8vw,64px);line-height:1;font-weight:600}
+.big small{font-size:.4em;color:var(--mute);font-weight:500}
+.mute{color:var(--mute)}.s{font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card.hi{border-color:var(--acc)}
+section{margin:0 0 28px}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--deep);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:44px}
+input[type=checkbox],input[type=radio]{width:22px;height:22px;min-height:0;accent-color:var(--acc);vertical-align:middle;margin:0 8px 0 0}
+input[type=range]{padding:0;accent-color:var(--acc)}
+textarea{min-height:76px;resize:vertical}
+.chk{display:flex;align-items:center;color:var(--ink);font-size:15px;margin:6px 0;min-height:36px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:0 12px}
+button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer;background:var(--acc);color:#2a1206}
+button.g{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+ul.r{padding-left:1.1em;margin:0}ul.r li{margin:0 0 .5em}
+.pill{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;background:var(--deep);border:1px solid var(--line);color:var(--mute)}
+.pill.ok{color:var(--ok);border-color:var(--ok)}.pill.w{color:var(--warn);border-color:var(--warn)}.pill.a{color:var(--acc);border-color:var(--acc)}
+.note{border-left:3px solid var(--sup);padding:8px 12px;background:rgba(171,159,245,.08);border-radius:0 10px 10px 0;font-size:14px;margin:10px 0}
+.note.w{border-color:var(--warn);background:rgba(255,210,122,.08)}
+.worry{border-top:1px solid var(--line);padding:12px 0}
+.worry:first-child{border-top:0}
+.bars{display:flex;align-items:flex-end;gap:4px;height:150px;position:relative;border-bottom:1px solid var(--line);padding-top:8px}
+.bars .b{flex:1;background:var(--sup);border-radius:4px 4px 0 0;position:relative;min-height:2px}
+.bars .b.ok{background:var(--ok)}.bars .b.lo{background:var(--acc)}
+.bars .ref{position:absolute;left:0;right:0;border-top:1px dashed var(--warn)}
+.bars .ref span{position:absolute;right:0;top:-18px;font-size:12px;color:var(--warn)}
+.xl{display:flex;gap:4px;font-size:11px;color:var(--mute)}.xl span{flex:1;text-align:center;overflow:hidden}
+.stat{font-family:-apple-system,system-ui,sans-serif;font-size:34px;font-weight:600;line-height:1.1}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:500}
+.scroll{overflow-x:auto}
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px 16px;margin:0 0 10px}
+summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px}
+.pacer{width:180px;height:180px;margin:10px auto;border-radius:50%;background:radial-gradient(circle,var(--sup),rgba(171,159,245,.15));transform:scale(.55);display:flex;align-items:center;justify-content:center;color:#16132b;font-weight:600}
+.timer{font-family:-apple-system,system-ui,sans-serif;font-size:42px;font-weight:600}
+.ai{white-space:pre-wrap;background:var(--deep);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;font-size:15px}
+@keyframes flow{from{left:-75%}to{left:105%}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(10px) rotate(3deg)}}
+@keyframes ripple{from{background-position:0 0}to{background-position:240px 0}}
+.stream{position:relative;height:180px;border-radius:14px;overflow:hidden;background:repeating-linear-gradient(100deg,rgba(255,255,255,.05) 0 2px,transparent 2px 60px),linear-gradient(180deg,#1f3157,#28497a);animation:ripple 9s linear infinite;margin:10px 0}
+.leaf{position:absolute;max-width:70%;animation:flow 16s linear forwards}
+.leaf span{display:block;padding:10px 16px;background:#6aa66f;color:#0e1d10;border-radius:4px 40px 4px 40px;font-size:14px;font-weight:500;animation:bob 4s ease-in-out infinite}
+.rx{font-size:clamp(20px,4vw,26px);font-weight:600;min-height:3.2em;margin:14px 0}
+.prog{height:6px;background:var(--deep);border-radius:6px;overflow:hidden}.prog i{display:block;height:100%;background:var(--sup);transition:width .4s}
+@media(prefers-reduced-motion:reduce){.stream{animation:none}.leaf{animation:none;left:4%!important;transition:opacity 1s}.leaf span{animation:none}}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+#toast.on{opacity:1}
+footer{max-width:1100px;margin:auto;padding:20px 16px 40px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="bar"><div class="brand">Sov och oroa dig mindre</div>
+<nav id="nav">
+<a href="#idag">Idag</a><a href="#somn">Sömn</a><a href="#oro">Oro</a><a href="#kvall">Kväll</a><a href="#framsteg">Framsteg</a><a href="#lar">Lär dig</a>
+</nav></div></header>
+<div id="top"></div>
+<main id="app"><p class="mute">Laddar…</p></main>
+<footer>
+<p><b>Akut hjälp:</b> ring 112. Vid självmordstankar: Självmordslinjen 90101 (Mind) dygnet runt. Rådgivning och vård: 1177. Vid akut psykisk försämring: psykiatrisk akutmottagning.</p>
+<p>Appen bygger på KBT för insomni (KBT-I) och KBT för oro (orosparkering, problemlösning, tankegranskning, osäkerhetsträning). Den ersätter inte vård. Sök vård om du snarkar högt eller har andningsuppehåll, har obehag i benen på kvällen, eller om sömnen eller oron inte blir bättre efter 6–8 veckor.</p>
+<p id="sync" class="s">All data sparas bara i den här telefonen. Gör en säkerhetskopia ibland.</p>
+<div class="btns"><button class="g sm" id="expB">Spara säkerhetskopia</button><label class="g sm" style="display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:12px;padding:6px 12px;margin:0;color:var(--ink);cursor:pointer">Läs in kopia<input type="file" id="impF" accept="application/json" hidden></label></div>
+<details style="margin-top:10px"><summary>Flytta data hit från Claude-versionen</summary><p class="s">Tryck på "Kopiera all data" i Claude-versionen och klistra in här. Det ersätter det som finns i den här appen.</p><textarea id="impT" placeholder="Klistra in här"></textarea><div class="btns" style="margin-bottom:12px"><button class="sm" id="impB">Läs in</button></div></details>
+</footer>
+<div id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dstr=x=>x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate());
+const today=()=>dstr(new Date());
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const x=pd(s);x.setDate(x.getDate()+n);return dstr(x)};
+const dayDiff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const toMin=t=>{if(!t)return null;const[h,m]=t.split(':').map(Number);return isNaN(h)?null:h*60+(m||0)};
+const fmtT=m=>{m=Math.round(m);m=((m%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
+const fmtD=m=>{m=Math.round(m);return Math.floor(m/60)+' h '+pad(m%60)+' min'};
+const span=(a,b)=>((b-a)%1440+1440)%1440;
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const r15=m=>Math.round(m/15)*15;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const shortDate=s=>{const x=pd(s);return x.getDate()+'/'+(x.getMonth()+1)};
+const wd=s=>['sön','mån','tis','ons','tor','fre','lör'][pd(s).getDay()];
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+
+/* ---------- lagring ---------- */
+const KEY='kbt-sov-oro-v1';
+const empty=()=>({profile:null,diary:{},worries:{},thoughts:{},gad:{},log:{},exp:{}});
+let S=empty();
+try{const j=JSON.parse(localStorage.getItem(KEY));if(j)S=Object.assign(empty(),j)}catch(e){}
+const local0=JSON.parse(JSON.stringify(S));
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const PFX={diary:'d_',worries:'w_',thoughts:'t_',gad:'g_',log:'l_',exp:'x_'};
+const docId=(k,key)=>k==='profile'?'profile':PFX[k]+key.replace(/[^\w-]/g,'_');
+let db=null,base=null,synced=false;
+async function put(kind,key,val){
+  if(kind==='profile')S.profile=val;else if(val==null)delete S[kind][key];else S[kind][key]=val;
+  saveLocal();render();
+  if(db&&synced){try{const ref=db.doc(base+'/'+docId(kind,key));if(val==null)await ref.delete();else await ref.set({kind,key,v:JSON.stringify(val)})}catch(e){toast('Kunde inte synka – sparat lokalt')}}
+}
+async function connect(){
+  try{
+    if(!window.claude?.use)return;
+    const[d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!d||!u)return;const id=await u.id();if(!id)return;
+    db=d;base='data/users/'+id;
+    db.collection(base).onSnapshot(snap=>{
+      const next=empty();
+      for(const doc of snap.docs){const x=doc.data();try{const v=JSON.parse(x.v);if(x.kind==='profile')next.profile=v;else if(next[x.kind])next[x.kind][x.key]=v}catch(e){}}
+      const cache=snap.metadata&&snap.metadata.fromCache;
+      if(!synced&&!cache){
+        synced=true;
+        if(!next.profile&&local0.profile){next.profile=local0.profile;db.doc(base+'/profile').set({kind:'profile',key:'profile',v:JSON.stringify(local0.profile)}).catch(()=>{})}
+        for(const k of Object.keys(PFX))for(const key in local0[k])if(!(key in next[k])){next[k][key]=local0[k][key];db.doc(base+'/'+docId(k,key)).set({kind:k,key,v:JSON.stringify(local0[k][key])}).catch(()=>{})}
+        $('#sync').textContent='Data sparas privat i ditt konto och synkas mellan dina enheter.';
+      }
+      if(!synced){const m=JSON.parse(JSON.stringify(local0));if(next.profile)m.profile=next.profile;for(const k of Object.keys(PFX))Object.assign(m[k],next[k]);S=m}else S=next;
+      saveLocal();render();
+    },()=>{});
+  }catch(e){}
+}
+
+/* ---------- beräkningar ---------- */
+function calc(e){
+  const B=toMin(e.bed),L=toMin(e.off||e.bed),F=toMin(e.wake),O=toMin(e.up||e.wake);
+  if(B==null||F==null||O==null)return{ok:false};
+  const tib=span(B,O);if(tib<60||tib>1200)return{ok:false};
+  const tst=Math.max(0,Math.min(tib,span(L,F)-(+e.sol||0)-(+e.waso||0)));
+  return{ok:true,tib,tst,se:tst/tib*100};
+}
+const nights=()=>Object.entries(S.diary).map(([date,e])=>({date,e,...calc(e)})).filter(n=>n.ok).sort((a,b)=>a.date<b.date?-1:1);
+const BLOCK=['apne','dag','bip','mani','epi','psyk','para','kor','mojl'];
+const blocked=()=>S.profile.cautions.some(c=>BLOCK.includes(c))||!!S.profile.paused;
+const r5=m=>Math.round(m/5)*5;
+function plan(){
+  const P=S.profile,N=nights();
+  if(blocked())return{phase:'spärr'};
+  if(!P.window){
+    if(N.length<7)return{phase:'bas',have:N.length};
+    const l=N.slice(-7),tst=avg(l.map(n=>n.tst)),tib=avg(l.map(n=>n.tib)),se=avg(l.map(n=>n.se));
+    let w;if(se>=85)w=r15(tib);else if(P.method==='restriktion')w=Math.max(330,r15(tst));else w=Math.max(330,r15(tst),r5(tib-0.2*(tib-tst)));
+    return{phase:'start',w,tst,tib,se};
+  }
+  if(P.done)return{phase:'klar'};
+  const since=N.filter(n=>n.date>P.windowSet).slice(-7),days=dayDiff(P.windowSet,today());
+  let gap=0;for(let i=0;i<7&&!S.diary[addDays(today(),-i)];i++)gap++;
+  if(days<7||since.length<5)return{phase:'kör',days,count:since.length,se:since.length?avg(since.map(n=>n.se)):null,gap:days>=7&&gap>=5};
+  return{phase:'justera',se:avg(since.map(n=>n.se)),tst:avg(since.map(n=>n.tst)),tib:avg(since.map(n=>n.tib)),n:since.length};
+}
+function adjustTo(pl,tired){
+  const P=S.profile,comp=P.method==='kompression';
+  let d=comp?(pl.se>=85?15:-r5(0.2*(pl.tib-pl.tst))):(pl.se>=85?15:pl.se>=80?0:-15);
+  if(tired)d=pl.se>=80?15:Math.max(d,0);
+  const floor=comp?Math.max(330,r15(pl.tst)):330;
+  return Math.max(floor,Math.min(600,P.window+d));
+}
+const bedtime=()=>S.profile.window&&!blocked()?toMin(S.profile.wake)-S.profile.window:null;
+const worries=()=>Object.values(S.worries).sort((a,b)=>b.ts-a.ts);
+
+/* ---------- formulärutkast (överlever omritning) ---------- */
+let drafts={},tab='idag',pending=false,ai={};
+document.addEventListener('input',e=>{if(e.target.id&&e.target.id.startsWith('d_'))setTimeout(updCalc,0);},true);
+document.addEventListener('input',e=>{const t=e.target;if(t.id&&t.closest('#app')){drafts[t.id]=/checkbox|radio/.test(t.type)?t.checked:t.value;if(t.type==='radio')for(const o of document.getElementsByName(t.name))if(o!==t&&o.id)drafts[o.id]=false;window.claude?.hot?.snapshot?.(()=>({tab,drafts}))}},true);
+const clearDrafts=p=>{for(const k in drafts)if(k.startsWith(p))delete drafts[k]};
+const val=id=>{const e=document.getElementById(id);return e?(/checkbox|radio/.test(e.type)?e.checked:e.value.trim()):''};
+const dv=(id,def)=>id in drafts?drafts[id]:def;
+const inp=(id,lab,type,def,extra='')=>`<div><label for="${id}">${lab}</label><input id="${id}" type="${type}" value="${esc(dv(id,def??''))}" ${extra}></div>`;
+const ta=(id,lab,ph='')=>`<div><label for="${id}">${lab}</label><textarea id="${id}" placeholder="${esc(ph)}">${esc(dv(id,''))}</textarea></div>`;
+const cb=(id,lab,def=false)=>`<label class="chk"><input id="${id}" type="checkbox" ${dv(id,def)?'checked':''}>${lab}</label>`;
+
+/* ---------- vyer ---------- */
+const THEMES=['Hälsa','Jobb eller studier','Ekonomi','Relationer','Familj och barn','Framtiden och världen','Prestation och andras omdöme'];
+const CAUT=[['apne','Jag snarkar högt, har andningsuppehåll eller vaknar flämtande'],['dag','Jag somnar ofrivilligt på dagen eller har nästan somnat vid ratten'],['bip','Jag har bipolär sjukdom'],['mani','Jag har haft perioder med ovanligt mycket energi och litet sömnbehov'],['epi','Jag har epilepsi'],['psyk','Jag har en psykossjukdom eller mår akut mycket sämre psykiskt'],['para','Jag går i sömnen eller gör andra saker medan jag sover'],['kor','Jag kör fordon eller maskiner i jobbet, eller jobbar skift'],['mojl','Jag kan inte själv styra när jag sover (t.ex. jour eller nattarbete)'],['fall','Jag har lätt att falla, blir yr när jag reser mig eller tar sömnmedel'],['rls','Jag har krypande obehag i benen på kvällen']];
+function setupView(){
+  const P=S.profile||{wake:'07:00',method:'restriktion',worryTime:'17:30',worryLen:20,themes:[],cautions:[],other:''};
+  return `<section><h1>${S.profile?'Inställningar':'Välkommen'}</h1>
+<p class="mute">${S.profile?'Ändra dina inställningar. Ditt sömnfönster och din historik ligger kvar.':'Tre minuter för att anpassa programmet till dig. Du kan ändra allt senare.'}</p>
+<div class="card" style="margin-bottom:16px"><h3>Vad vill du använda appen till?</h3>
+<label class="chk"><input type="radio" name="p_mo" id="p_mo1" ${dv('p_mo1',P.mode!=='somn')?'checked':''}>Sömn och oro</label>
+<label class="chk"><input type="radio" name="p_mo" id="p_mo2" ${dv('p_mo2',P.mode==='somn')?'checked':''}>Bara sömn</label></div>
+<div class="grid">
+<div class="card"><h3>Sömn</h3>
+${inp('p_wake','Uppstigningstid, samma alla dagar (även helger)','time',P.wake)}
+<p class="s mute">Fast uppstigning är den enskilt viktigaste regeln: den ankrar dygnsrytmen.</p>
+<label>Metod för sömnfönstret</label>
+<label class="chk"><input type="radio" name="p_m" id="p_m1" ${dv('p_m1',P.method==='restriktion')?'checked':''}>Sömnrestriktion (snabbast, mest dagtrötthet första veckorna)</label>
+<label class="chk"><input type="radio" name="p_m" id="p_m2" ${dv('p_m2',P.method==='kompression')?'checked':''}>Sömnkompression (gradvis, mildare)</label>
+<label>Stämmer något av detta?</label>
+${CAUT.map(([k,t])=>cb('p_c_'+k,t,P.cautions.includes(k))).join('')}
+</div>
+${dv('p_mo2',P.mode==='somn')?'':`<div class="card"><h3>Oro</h3>
+<div class="row">${inp('p_wt','Daglig orostid, start','time',P.worryTime)}${inp('p_wl','Längd (minuter)','number',P.worryLen,'min="10" max="40"')}</div>
+<p class="s mute">Välj en tid på eftermiddagen eller tidig kväll, minst 3 timmar före sänggåendet, när du kan sitta ostört.</p>
+<label>Vad brukar du oroa dig för?</label>
+${THEMES.map((t,i)=>cb('p_t'+i,t,P.themes.includes(t))).join('')}
+${inp('p_other','Annat','text',P.other)}
+</div>`}
+<div class="card"><h3>Om-så-planer</h3><p class="s mute">Det som oftast fäller ett program är att man glömmer eller skjuter upp. Koppla varje vana till något du redan gör varje dag. Att bestämma exakt när och var ökar tydligt chansen att det blir av.</p>
+${inp('p_ii_d','Sömndagboken: När jag …','text',(P.plans||{}).d||'','placeholder="har satt på kaffet"')}
+${dv('p_mo2',P.mode==='somn')?'':inp('p_ii_w','Orostiden: När jag …','text',(P.plans||{}).w||'','placeholder="har kommit hem från jobbet"')}
+${inp('p_ii_k','Nedvarvning: När jag …','text',(P.plans||{}).k||'','placeholder="har borstat tänderna"')}
+${inp('p_med','Sömnmedel du tar regelbundet (valfritt, t.ex. Imovane)','text',P.medName!=null?P.medName:(P.mode==='somn'||!S.profile?'':'Imovane'))}
+${inp('p_buddy','Någon du stämmer av med varje vecka (valfritt)','text',P.buddy||'','placeholder="t.ex. mamma"')}
+</div></div>
+<div class="btns"><button id="saveSetup">${S.profile?'Spara':'Starta programmet'}</button>${S.profile?'<button class="g" id="cancelSetup">Avbryt</button>':''}</div>
+</section>`;
+}
+function saveSetup(){
+  const old=S.profile||{};
+  const cautions=CAUT.map(c=>c[0]).filter(k=>val('p_c_'+k));
+  let method=val('p_m2')?'kompression':'restriktion';
+  const p=Object.assign({},old,{medName:val('p_med'),mode:val('p_mo2')?'somn':'alla',wake:val('p_wake')||'07:00',method,worryTime:val('p_wt')||old.worryTime||'17:30',worryLen:Math.min(40,Math.max(10,+val('p_wl')||old.worryLen||20)),themes:document.getElementById('p_t0')?THEMES.filter((t,i)=>val('p_t'+i)):(old.themes||[]),other:document.getElementById('p_other')?val('p_other'):(old.other||''),cautions,plans:{d:val('p_ii_d'),w:val('p_ii_w'),k:val('p_ii_k')},buddy:val('p_buddy'),started:old.started||today(),hist:old.hist||[]});
+  clearDrafts('p_');editing=false;put('profile','profile',p);toast('Sparat');
+}
+let editing=false;
+
+function ring(){
+  const P=S.profile,bt=bedtime(),wk=toMin(P.wake),now=new Date(),nm=now.getHours()*60+now.getMinutes();
+  const pt=(m,r)=>{const a=m/1440*2*Math.PI-Math.PI/2;return[100+r*Math.cos(a),100+r*Math.sin(a)]};
+  let arc='';
+  if(bt!=null){const[x1,y1]=pt(bt,78),[x2,y2]=pt(wk,78),sp=span(bt,wk);arc=`<path d="M${x1} ${y1}A78 78 0 ${sp>720?1:0} 1 ${x2} ${y2}" stroke="var(--sup)" stroke-width="16" fill="none" stroke-linecap="round"/>`}
+  const ticks=[0,6,12,18].map(h=>{const[x,y]=pt(h*60,66);return`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" fill="var(--mute)">${pad(h)}</text>`}).join('');
+  const hm=Array.from({length:24},(_,h)=>{const[a,b]=pt(h*60,88),[c,d]=pt(h*60,h%6?92:96);return`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="var(--line)" stroke-width="2"/>`}).join('');
+  const[nx,ny]=pt(nm,78),[wx,wy]=pt(wk,78);
+  return`<svg viewBox="0 0 200 200" style="width:min(100%,340px);display:block;margin:auto" role="img" aria-label="Dygnsklocka med sömnfönster">
+<circle cx="100" cy="100" r="78" stroke="var(--panel)" stroke-width="16" fill="none"/>${hm}${arc}${ticks}
+<circle cx="${wx}" cy="${wy}" r="6" fill="var(--acc)"/><circle cx="${nx}" cy="${ny}" r="4" fill="var(--ink)"/>
+<text x="100" y="96" text-anchor="middle" font-size="17" font-family="system-ui,sans-serif" font-weight="600" fill="var(--ink)">${bt!=null?fmtT(bt)+'–'+P.wake:'upp '+P.wake}</text>
+<text x="100" y="116" text-anchor="middle" font-size="10" fill="var(--mute)">${bt!=null?'sömnfönster '+fmtD(P.window):'baslinjevecka'}</text></svg>`;
+}
+function hero(){
+  const P=S.profile,pl=plan(),bt=bedtime();
+  let head,sub;
+  if(pl.phase==='bas'){head=`Upp ${P.wake}`;sub=`Baslinjevecka: fyll i sömndagboken ${7-pl.have} morgnar till, så räknar appen ut ditt första sömnfönster. Gå och lägg dig när du är sömnig och stig upp ${P.wake} varje dag.`}
+  else if(pl.phase==='start'){head='Dags att starta';sub=`Du har ${nights().length} nätter loggade. Ditt första sömnfönster blir ${fmtD(pl.w)}. Starta det under Sömn.`}
+  else{head=`${fmtT(bt)} <small>tidigast i säng</small>`;sub=`Gå och lägg dig först när du är sömnig, och tidigast ${fmtT(bt)}. Stig upp ${P.wake} oavsett hur natten gick.`+(pl.phase==='justera'?' <b>Det är dags att justera fönstret.</b>':'')}
+  return`<div class="hero"><div class="in"><div><p class="mute" style="margin:0 0 6px">${['Söndag','Måndag','Tisdag','Onsdag','Torsdag','Fredag','Lördag'][new Date().getDay()]} · vecka ${weekNo()} i programmet</p><div class="big">${head}</div><p style="margin-top:12px">${sub}</p>
+<div class="btns">${pl.phase!=='kör'&&pl.phase!=='bas'?'<a href="#somn"><button>Till sömnfönstret</button></a>':''}${!S.diary[today()]?'<a href="#somn"><button class="g">Fyll i natten</button></a>':''}</div></div><div>${ring()}</div></div></div>`;
+}
+const weekNo=()=>Math.floor(dayDiff(S.profile.started,today())/7)+1;
+const TIPS=['Sängen är bara för sömn och sex. Läs, scrolla och oroa dig någon annanstans.','Vrid bort klockan. Att räkna timmar höjer pulsen och gör det svårare att somna.','Dagsljus inom en timme efter uppvaknandet stärker dygnsrytmen, även en mulen dag.','Koffein ligger kvar länge i kroppen: sluta med kaffe, te och energidryck minst 8 timmar före sänggåendet.','Alkohol hjälper dig att somna men ger lättare och mer avbruten sömn under andra halvan av natten.','Om du tupplurar: högst 20 minuter och före kl 15. Under sömnfönstrets första veckor: helst inte alls.','Oro är inte farligt och inget du måste lösa just nu. Parkera den till orostiden.','Undvik att kompensera en dålig natt med sovmorgon. Det försvagar sömntrycket till nästa kväll.'];
+const STAGES=[
+['Lägg grunden','Den här veckan gör du bara tre saker: fyll i dagboken varje morgon, stig upp på samma tid varje dag, och parkera orostankar när de dyker upp. Inget mer. Dagboken blir din baslinje.'],
+['Sömnfönster och orostid','Nu startar sömnfönstret (under Sömn) och du gör orostiden varje dag. De här veckorna kräver mest. Tröttheten är ett tecken på att det verkar, inte på att det misslyckas.'],
+['Lugnare kvällar','Lägg in en fast nedvarvningstimme. Snurrar något på kvällen: parkera det till morgondagens orostid. Inga fler oropass än det ena.'],
+['Granska tankarna','När en tanke fastnar på orostiden: använd tankegranskningen under Oro.'],
+['Träna på osäkerhet','Gör ett litet osäkerhetsexperiment om dagen och klättra på stegen under Oro. Fortsätt med allt annat.'],
+['Håll i och planera för motgångar','Skriv din plan för dåliga nätter nedan. Alla får dåliga nätter ibland; det som avgör är vad man gör då.']];
+const SO=()=>!!(S.profile&&S.profile.mode==='somn');
+const SSTAGES=[['Lägg grunden','Den här veckan gör du två saker: fyll i dagboken varje morgon och stig upp på samma tid varje dag. Inget mer. Dagboken blir din baslinje.'],['Sömnfönstret','Nu startar sömnfönstret under Sömn. De här veckorna kräver mest. Tröttheten är ett tecken på att det verkar, inte på att det misslyckas.'],['Lugnare kvällar','Lägg in en fast nedvarvningstimme och prova andningen eller avslappningen under Kväll.'],['Avslappning','Träna avslappning dagligen, dagtid eller tidig kväll. Fortsätt med dagboken och den fasta uppstigningen.'],['Håll i','Fortsätt justera sömnfönstret tills du sover bra och är pigg nog på dagen.'],['Håll i och planera för motgångar','Skriv din plan för dåliga nätter nedan. Alla får dåliga nätter ibland; det som avgör är vad man gör då.']];
+const stages=()=>SO()?SSTAGES:STAGES;
+const logged=(k,d=today())=>!!(S.log[d]&&S.log[d][k]);
+function setLog(k){const d=today(),x=Object.assign({},S.log[d]||{});x[k]=!x[k];put('log',d,x)}
+function setOro(n){const d=today(),x=Object.assign({},S.log[d]||{});x.oro=x.oro===n?undefined:n;put('log',d,x)}
+let medOpen=false;
+const medOf=d=>S.log[d]?S.log[d].med:undefined;
+function setMed(v){const d=today(),x=Object.assign({},S.log[d]||{});x.med=v;medOpen=false;put('log',d,x)}
+const DOSES=['3,75 mg','5 mg','7,5 mg'];
+const medName=()=>{const P=S.profile;return P.medName!=null?P.medName:(P.mode==='somn'?'':'Imovane')};
+function medHTML(){
+  const m=medOf(today()),P=S.profile,name=medName(),cur=m===false?'0':m?m.dose:null;if(!name)return'';
+  const zop=/imovane|zopiklon/i.test(name);
+  const opts=[['0','Ingen'],...(zop?DOSES.map(d=>[d,d]):[['vanlig dos','Tog']])];if(cur&&cur!=='0'&&!DOSES.includes(cur))opts.push([cur,cur]);
+  return`<section class="card"><h3>${esc(name)} i natt</h3><p class="s mute" style="margin:-4px 0 8px">Fyll i på morgonen, för natten som gick, samtidigt som dagboken.</p><div class="btns" style="margin-top:0">${opts.map(([v,l])=>`<button class="sm ${cur===v?'':'g'}" data-dose="${esc(v)}">${esc(l)}</button>`).join('')}<button class="sm g" data-dose="annan">Annan dos</button></div>
+${medOpen?`<div class="row">${inp('m_dose','Dos','text','','placeholder="t.ex. 2,5 mg"')}${inp('m_name','Preparat','text',name)}</div><div class="btns"><button id="saveMed">Spara</button><button class="g" id="medCancel">Avbryt</button></div>`:''}
+<p class="s mute" style="margin:8px 0 0">Ett tryck. Trappa inte ner på egen hand, utan tillsammans med läkare.</p></section>`;
+}
+const oroOf=d=>S.log[d]&&typeof S.log[d].oro==='number'?S.log[d].oro:null;
+function tasks(){
+  const P=S.profile,wk=weekNo(),pl=P.plans||{},t=[];
+  t.push({k:'d',t:'Sömndagboken',when:pl.d,done:!!S.diary[today()],go:'#somn'});
+  if(!SO())t.push({k:'oro',t:'Skatta dagens oro (nedan)',done:oroOf(today())!=null});
+  if(!SO()&&(wk>=2||P.window))t.push({k:'worry',t:`Orostid ${P.worryTime}`,when:pl.w,done:logged('worry'),go:'#oro'});
+  if(wk>=3)t.push({k:'wind',t:'Nedvarvning',when:pl.k,done:logged('wind'),manual:1});
+  if(!SO()&&wk>=5)t.push({k:'unc',t:'Ett osäkerhetsexperiment',done:logged('unc')||Object.values(S.exp||{}).some(x=>x.doneAt&&dstr(new Date(x.doneAt))===today()),go:'#oro'});
+  return t;
+}
+function consistency(){
+  let n=0;for(let i=1;i<=7;i++)if(S.diary[addDays(today(),-i)])n++;
+  const y=!!S.diary[addDays(today(),-1)],started=dayDiff(S.profile.started,today());
+  let gap=0;for(let i=1;i<=30&&!S.diary[addDays(today(),-i)];i++)gap++;
+  return{n,missY:started>=1&&!y,days:Math.min(7,started),gap:started>=3?Math.min(gap,started):0};
+}
+function checkin(){
+  const P=S.profile;if(!P.window||blocked())return'';const d=dayDiff(P.windowSet,today());
+  if(d===2||d===3)return`<section class="card"><h3>Dag ${d+1} med sömnfönstret</h3><p>Känns det tungt? Det är väntat. Sömntrycket byggs upp, och de flesta blir tröttare de första 1–2 veckorna innan sömnen blir djupare och mer sammanhängande. Håll i den fasta uppstigningen. <b>Kör inte bil om du är sömnig.</b></p><p class="s mute">Blir det ohållbart: byt till kompression i inställningarna, eller pausa fönstret under Sömn.</p></section>`;
+  if(d===6||d===7)return`<section class="card"><h3>En vecka med sömnfönstret</h3><p>Snart dags för första justeringen. Är sömneffektiviteten hög får du mer tid i sängen. Många märker nu att det går fortare att somna.</p></section>`;
+  return'';
+}
+function idagView(){
+  const P=S.profile,wk=weekNo(),st=stages()[Math.min(wk,6)-1],T=tasks(),c=consistency(),tip=TIPS[dayDiff('2026-01-01',today())%TIPS.length];
+  const parked=worries().filter(w=>w.status==='parkerad').length,eow=dayDiff(P.started,today())%7===6;
+  const done=T.filter(x=>x.done).length,o=oroOf(today());
+  const back=c.gap>=4&&!S.diary[today()];
+  return`${back?`<section class="card hi"><h2>Välkommen tillbaka</h2><p>Det har gått ${c.gap} dagar sedan senaste dagboken. Inget att ta igen. Börja med dagens dagbok och den fasta uppstigningen, så är du igång.${P.window&&!blocked()?' Sömnfönstret ligger kvar. Nästa justering väntar tills du har loggat några nätter igen.':''}</p></section>`:''}
+${checkin()}
+<section class="card hi"><p class="s mute" style="margin:0">Vecka ${wk}: veckans fokus</p><h2 style="margin-top:4px">${st[0]}</h2><p style="margin:0">${st[1]}</p>
+${wk>=6?`${ta('rp_t','Min plan efter ett par dåliga nätter',(P.rp||'Fortsätt stiga upp på samma tid. Gå inte och lägg mig tidigare för att ta igen. Fyll i dagboken en vecka; om det inte vänder startar jag sömnfönstret igen.'))}<div class="btns"><button class="g sm" id="saveRP">Spara planen</button></div>`:''}</section>
+<section class="card"><h2>Idag <span class="pill ${done===T.length?'ok':''}">${done} av ${T.length}</span></h2>
+${T.map(x=>`<div class="worry" style="display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center"><span style="font-size:22px;color:${x.done?'var(--ok)':'var(--line)'}">${x.done?'●':'○'}</span><div><b>${x.t}</b>${x.when?`<br><span class="s mute">När jag ${esc(x.when)}</span>`:''}</div>${x.manual?`<button class="sm ${x.done?'g':''}" data-log="${x.k}">${x.done?'Ångra':'Klar'}</button>`:x.done||!x.go?'':`<a href="${x.go}"><button class="sm">Gör nu</button></a>`}</div>`).join('')}
+${c.missY&&!S.diary[today()]&&!back?`<div class="note w">Igår blev det ingen dagbok. Det gör inget, alla missar ibland. Regeln är bara: <b>missa aldrig två gånger i rad.</b></div>`:c.days?`<p class="s mute" style="margin-top:10px">Dagbok ${c.n} av de senaste ${c.days} dagarna. Regeln: missa aldrig två gånger i rad.</p>`:''}
+</section>
+${SO()?'':`<section class="card" id="oroskala"><h3>Hur mycket har du oroat dig idag?</h3><p class="s mute">0 = inte alls, 10 = hela dagen. Gör det på kvällen. Två sekunder.</p><div style="display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px">${Array.from({length:11},(_,n)=>`<button class="sm ${o===n?'':'g'}" style="padding:6px 0" data-oro="${n}">${n}</button>`).join('')}</div>${sparkOro(14)}</section>`}
+${medHTML()}
+<section class="grid">
+${SO()?'':`<div class="card"><h3>Parkera en orostanke</h3><p class="s mute">Skriv ner den kort och skjut upp den till orostiden ${esc(P.worryTime)}.${parked?` ${parked} väntar.`:''}</p>
+<input id="q_w" placeholder="Tänk om …" value="${esc(dv('q_w',''))}"><div class="btns"><button id="parkQ">Parkera</button></div></div>`}
+<div class="card ${eow?'hi':''}"><h3>Veckoavstämning${P.buddy?' med '+esc(P.buddy):''}</h3><p class="s mute">Att berätta för någon hur veckan gick ökar chansen att man håller i. Sammanfattningen innehåller också en kort guide till den du skickar den till.</p><div class="btns"><button class="g" id="shareW">Dela veckan</button></div></div>
+<div class="card"><h3>Dagens regel</h3><p>${tip}</p></div>
+${new Date().getHours()>=19&&!blocked()?`<div class="card hi"><h3>Ska du gå och lägga dig?</h3><p class="s mute">Kolla om du är sömnig eller bara trött.</p><a href="#kvall"><button class="g">Gör kollen</button></a></div>`:''}
+</section>
+<details><summary>Påminnelser i kalendern</summary>${remindersHTML()}</details>
+${P.cautions.length||P.paused?`<div class="note w"><b>Försiktighet:</b> ${cautionText()}</div>`:''}`;
+}
+function sparkOro(days){
+  const ds=Array.from({length:days},(_,i)=>addDays(today(),i-days+1)),v=ds.map(oroOf);
+  if(v.filter(x=>x!=null).length<2)return'';
+  return`<div class="bars" style="height:60px;margin-top:12px;gap:3px">${v.map(x=>`<div class="b ${x==null?'':x<=3?'ok':x>=7?'lo':''}" style="height:${x==null?2:Math.max(4,x*10)}%;${x==null?'opacity:.2':''}"></div>`).join('')}</div><p class="s mute" style="margin:4px 0 0">Senaste ${days} dagarna</p>`;
+}
+function reminders(){
+  const P=S.profile,bt=bedtime();
+  return[['Sömndagboken (1 min)',toMin(P.wake)+10,5,'Fyll i natten i appen Sov & oro.'],['Orostid',toMin(P.worryTime),P.worryLen,'Gå igenom parkerade orostankar.'],['Börja varva ner',(bt??toMin('23:00'))-60,10,'Dämpa ljuset. Snurrar något: parkera det till i morgon.']];
+}
+const remList=()=>reminders().filter(r=>!(SO()&&r[0]==='Orostid'));
+function remindersHTML(){
+  const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Stockholm',d=today().replace(/-/g,'');
+  const hm=m=>fmtT(m).replace(':','')+'00';
+  return`<p class="s mute">Appen kan inte skicka notiser själv, så lägg påminnelserna i telefonens kalender, en gång. Om sömnfönstret ändras flyttar du nedvarvningspåminnelsen.</p>
+<p><b>Android / Google Kalender:</b> tryck på var och en och spara.</p><div class="btns" style="margin-top:0">${remList().map(([t,m,len,dsc])=>`<a class="pill a" style="padding:10px 14px" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(t)}&details=${encodeURIComponent(dsc)}&dates=${d}T${hm(m)}/${d}T${hm(m+len)}&ctz=${encodeURIComponent(tz)}&recur=${encodeURIComponent('RRULE:FREQ=DAILY')}">${t} ${fmtT(m)}</a>`).join('')}</div>
+<p style="margin-top:14px"><b>iPhone / Apple Kalender:</b> hämta filen och välj Lägg till alla.</p><div class="btns" style="margin:0 0 14px"><button class="g" id="icsB">Hämta påminnelser (.ics)</button></div>`;
+}
+function ics(){
+  const d=today().replace(/-/g,''),now=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  const ev=remList().map(([t,m,len,dsc],i)=>{m=((m%1440)+1440)%1440;return['BEGIN:VEVENT','UID:sovoro-'+i+'-'+d+'@sov-oro','DTSTAMP:'+now,'DTSTART:'+d+'T'+fmtT(m).replace(':','')+'00','DURATION:PT'+len+'M','RRULE:FREQ=DAILY','SUMMARY:'+t,'DESCRIPTION:'+dsc,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+t,'TRIGGER:PT0M','END:VALARM','END:VEVENT'].join('\r\n')});
+  return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Sov och oro//SV','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR'].join('\r\n');
+}
+function weekText(){
+  const N=nights(),a=N.filter(n=>dayDiff(n.date,today())<7),b=N.filter(n=>{const x=dayDiff(n.date,today());return x>=7&&x<14});
+  const m=(arr,k)=>arr.length?avg(arr.map(n=>n[k])):null;let wdone=0,ov=[];for(let i=0;i<7;i++){const d=addDays(today(),-i);if(logged('worry',d))wdone++;if(oroOf(d)!=null)ov.push(oroOf(d))}
+  const G=Object.entries(S.gad).sort(),wk=weekNo(),next=stages()[Math.min(wk+1,6)-1][0];
+  const out=[`Vecka ${wk} i mitt ${SO()?'sömnprogram':'sömn- och oroprogram'}`,`Dagbok: ${a.length} av 7 dagar`,m(a,'se')!=null?`Sömneffektivitet: ${Math.round(m(a,'se'))} %${m(b,'se')!=null?' (förra veckan '+Math.round(m(b,'se'))+' %)':''}`:'',m(a,'tst')!=null?`Sömn per natt: ${fmtD(m(a,'tst'))}`:'',`Orostid gjord: ${wdone} av 7 dagar`,ov.length?`Oro per dag i snitt: ${avg(ov).toFixed(1)} av 10`:'',G.length?`GAD-7 senast: ${G[G.length-1][1]}`:'',`Nästa vecka: ${next}`,'','Till dig som läser: 1) Fråga vad som gick bra. 2) Fråga vad som var svårt och vad planen är framåt. 3) Ge gärna beröm för att jag håller i, men inga egna sömnråd'+(SO()?'.':' och inga lugnande besked om oron.')].filter((x,i,arr)=>x!==''||i===arr.length-2);
+  return(SO()?out.filter(x=>!/^(Orostid|Oro per dag|GAD-7)/.test(x)):out).join('\n');
+}
+function cautionText(){const P=S.profile,c=P.cautions;let t=[];
+  if(c.some(x=>BLOCK.includes(x)))t.push('Sömnfönstret (sömnrestriktion och kompression) är avstängt för dig, eftersom båda metoderna minskar sömnen och kan vara riskabla vid det du har kryssat i. Allt annat kan du använda: fast uppstigning, reglerna för sängen, oroverktygen och avslappningen. Tala med vården (1177): KBT-I kan göras säkert med en behandlare.');
+  else if(P.paused)t.push('Du har pausat sömnfönstret. Behåll den fasta uppstigningen och reglerna för sängen. Har du somnat ofrivilligt på dagen eller haft perioder med mycket energi och litet sömnbehov: kontakta vården (1177).');
+  if(c.includes('apne'))t.push('Högljudd snarkning och andningsuppehåll kan vara sömnapné, som behöver utredas.');
+  if(c.includes('dag'))t.push('Ofrivilligt insomnande dagtid bör utredas. Kör inte när du är sömnig.');
+  if(c.includes('bip')||c.includes('mani'))t.push('Sömnbrist kan utlösa mani. Ändra inte sömnen på egen hand.');
+  if(c.includes('fall'))t.push('När du går upp på natten: tänd en svag lampa, sitt på sängkanten en stund innan du reser dig och gå långsamt. Sömnmedel ökar fallrisken.');
+  if(c.includes('rls'))t.push('Krypande obehag i benen kan vara restless legs, som ofta går att behandla (t.ex. vid järnbrist). Ta upp det med vården.');
+  return t.join(' ')}
+
+const SOLB=[['under 10 min',5],['10–20',15],['20–40',30],['40–60',50],['1–1,5 h',75],['mer',105]];
+const WASOB=[['inget',0],['under 15 min',8],['15–30',22],['30–60',45],['1–2 h',90],['mer än 2 h',150]];
+const chips=(id,B,cur)=>`<div class="btns" style="margin-top:6px;gap:6px">${B.map(([l,v])=>`<button type="button" class="sm ${String(cur)===String(v)?'':'g'}" data-set="${id}|${v}">${l}</button>`).join('')}</div>`;
+function diaryForm(){
+  const date=dv('d_date',today()),e=S.diary[date]||{},last=nights().slice(-1)[0]?.e||{},bt0=bedtime(),bdef=bt0!=null?fmtT(bt0):(last.bed||'');
+  const d=(k,def)=>e[k]??def;
+  return`<div class="card hi"><h2>Sömndagbok</h2><p class="s mute">Tiderna är förifyllda från ditt sömnfönster. Resten väljer du med ett tryck. Grova uppskattningar räcker, titta inte på klockan under natten.</p>
+<div class="row">${inp('d_date','Natten till','date',date,'max="'+today()+'"')}</div>
+<div class="row">${inp('d_bed','Gick och la mig','time',d('bed',bdef))}${inp('d_off','Släckte och försökte sova','time',d('off',bt0!=null?bdef:(last.off||'')))}</div>
+<label>Hur länge tog det att somna?</label>${chips('d_sol',SOLB,dv('d_sol',d('sol','')))}
+<label>Hur många gånger vaknade du?</label>${chips('d_wakes',[['0',0],['1',1],['2',2],['3',3],['4',4],['5+',5]],dv('d_wakes',d('wakes','')))}
+<label>Hur länge var du vaken sammanlagt under natten?</label>${chips('d_waso',WASOB,dv('d_waso',d('waso','')))}
+<details style="background:var(--deep);margin-top:10px"><summary>Exakta minuter, och hur du bedömer gränslandet</summary><p class="s mute">Gränslandet mellan sömn och vakenhet: räkna det som sömn, om du inte var tydligt vaken (tänkte klara tankar, kände dig irriterad, visste att tiden gick). Det viktigaste är att du bedömer på samma sätt varje natt, för appen räknar på veckosnitt.</p><div class="row">${inp('d_sol','Minuter tills jag somnade','number',d('sol',''),'min="0" inputmode="numeric"')}${inp('d_wakes','Antal uppvaknanden','number',d('wakes',''),'min="0" inputmode="numeric"')}${inp('d_waso','Minuter vaken under natten','number',d('waso',''),'min="0" inputmode="numeric"')}</div></details>
+<div class="row">${inp('d_wake','Vaknade sista gången','time',d('wake',S.profile.wake))}${inp('d_up','Steg upp ur sängen','time',d('up',S.profile.wake))}</div>
+<div class="row"><div><label for="d_q">Sömnkvalitet (1–5)</label><select id="d_q">${[1,2,3,4,5].map(n=>`<option ${String(dv('d_q',d('q',3)))==String(n)?'selected':''}>${n}</option>`).join('')}</select></div></div>
+<details style="background:var(--deep);margin-top:12px"><summary>Mer (valfritt)</summary>${inp('d_nap','Tupplur igår (minuter)','number',d('nap',''),'min="0"')}
+${cb('d_caf','Koffein efter kl 14 igår',d('caf',false))}${cb('d_alc','Alkohol igår kväll',d('alc',false))}
+${ta('d_note','Anteckning')}</details>
+<p class="note" id="d_calc" aria-live="polite"></p>
+<div class="btns"><button id="saveDiary">${S.diary[date]?'Uppdatera':'Spara natten'}</button></div></div>`;
+}
+function diaryFromForm(){return{bed:val('d_bed'),off:val('d_off')||val('d_bed'),sol:+val('d_sol')||0,wakes:+val('d_wakes')||0,waso:+val('d_waso')||0,wake:val('d_wake'),up:val('d_up')||val('d_wake'),q:+val('d_q')||3,nap:+val('d_nap')||0,caf:val('d_caf'),alc:val('d_alc'),med:val('d_med'),note:val('d_note'),saved:Date.now()}}
+function updCalc(){const el=$('#d_calc');if(!el)return;if(val('d_sol')===''||val('d_waso')===''){el.textContent='Välj hur länge det tog att somna och hur länge du var vaken, så räknas din sömn ut.';return}
+  const c=calc(diaryFromForm());el.textContent=c.ok?`Det blir ${fmtD(c.tst)} sömn av ${fmtD(c.tib)} i sängen (${Math.round(c.se)} %). Stämmer det ungefär?`:'Tiderna går inte ihop. Kontrollera dem.'}
+function saveDiary(){
+  const date=val('d_date')||today(),e=diaryFromForm();
+  if(!e.bed||!e.wake){toast('Fyll i minst sänggående och uppvaknande');return}
+  if(val('d_sol')===''||val('d_waso')===''){toast('Välj tid att somna och vaken tid');return}
+  const c=calc(e);if(!c.ok){toast('Tiderna går inte ihop, kontrollera dem');return}
+  clearDrafts('d_');put('diary',date,e);toast(`Sparat: ${fmtD(c.tst)} sömn`);
+}
+const setP=o=>put('profile','profile',Object.assign({},S.profile,o));
+function windowCard(){
+  const P=S.profile,pl=plan();
+  let h='<div class="card"><h2>Ditt sömnfönster</h2>';
+  if(pl.phase==='spärr'){
+    const cau=P.cautions.some(c=>BLOCK.includes(c));
+    h+=`<p>${cau?'Sömnfönstret är avstängt för dig utifrån det du har kryssat i under inställningarna.':'Sömnfönstret är pausat.'}</p><p class="s mute">Det här gäller ändå: fast uppstigningstid, gå och lägg dig när du är sömnig, sängen bara för sömn, gå upp om du ligger vaken och är irriterad. Vill du göra hela KBT-I: tala med vården (1177).</p>${!cau?'<div class="btns"><button class="g" id="resumeW">Återuppta sömnfönstret</button></div>':''}`;
+  }
+  else if(pl.phase==='bas')h+=`<p>Baslinjevecka: ${pl.have} av 7 nätter loggade. Ändra inget än, bara logga. Sedan räknar appen ut hur mycket tid i sängen du ska ha.</p><div class="bars" style="height:14px;border:0;padding:0"><div class="b ok" style="height:14px;flex:${pl.have||.01}"></div><div class="b" style="height:14px;flex:${7-pl.have};opacity:.25"></div></div>`;
+  else if(pl.phase==='start')h+=`<p>Senaste veckan sov du i snitt <b>${fmtD(pl.tst)}</b> av <b>${fmtD(pl.tib)}</b> i sängen (${Math.round(pl.se)} %).</p><p>Förslag: sömnfönster <b>${fmtD(pl.w)}</b>, i säng tidigast <b>${fmtT(toMin(P.wake)-pl.w)}</b>, upp <b>${P.wake}</b>.</p>
+<details style="background:var(--deep)"><summary>Varför det fungerar och vad du kan vänta dig</summary><p class="s">Sömn styrs av sömntryck, som byggs upp ju längre du är vaken, och av dygnsrytmen. Kortare tid i sängen ökar sömntrycket så att sömnen blir djupare och mer sammanhängande. De första 1–2 veckorna blir de flesta tröttare och kan tycka att det går sämre. Det är väntat och brukar vända. Kör inte bil om du är sömnig. Blir det ohållbart kan du byta till kompression eller pausa.</p></details>
+<p class="s mute">${P.method==='restriktion'?'Restriktion: fönstret motsvarar ungefär din faktiska sömn (lägst 5,5 timmar).':'Kompression: fönstret krymps varje vecka med en femtedel av tiden du ligger vaken i sängen.'}</p><div class="btns"><button id="applyW" data-w="${pl.w}">Starta sömnfönstret</button></div>`;
+  else{
+    h+=`<p class="big" style="font-size:40px">${fmtT(bedtime())}–${P.wake}</p><p class="mute">${fmtD(P.window)} i sängen · ${P.method} · sedan ${shortDate(P.windowSet)}</p>`;
+    if(pl.phase==='klar')h+=`<div class="note">Du har hittat ett fönster som fungerar. Behåll det och den fasta uppstigningen. Blir sömnen sämre igen under en längre tid kan du återuppta justeringen.</div><div class="btns"><button class="g sm" id="resumeAdj">Återuppta justering</button></div>`;
+    else if(pl.phase==='kör'){h+=`<p>Nästa justering om ${Math.max(0,7-pl.days)} dagar (kräver minst 5 loggade nätter, du har ${pl.count}).${pl.se!=null?` Sömneffektivitet hittills: <b>${Math.round(pl.se)} %</b>.`:''}</p>`;
+      if(pl.gap)h+=`<div class="note w">Det har varit ett uppehåll i dagboken. Starta en ny mätvecka så justeras fönstret på färska nätter.</div><div class="btns"><button class="g sm" id="restartW">Starta ny mätvecka</button></div>`}
+    else h+=`<div class="note">Dags för veckans justering. Sömneffektivitet: <b>${Math.round(pl.se)} %</b>. Svara först:</div>
+${cb('sf1','Jag har somnat ofrivilligt på dagen eller nästan somnat vid ratten')}${cb('sf2','Jag har haft perioder med ovanligt mycket energi och litet sömnbehov')}${cb('sf3','Jag är så trött att jag har svårt att klara dagen')}${cb('sf4','Jag sover bra och är pigg nog på dagen')}
+<div class="btns"><button id="adjB">Gör veckans justering</button></div>`;
+    h+=`<div class="btns"><button class="g sm" id="pauseW">Pausa sömnfönstret</button></div>
+<details style="margin-top:12px;background:var(--deep)"><summary>Justera manuellt</summary>${inp('w_man','Sömnfönster i minuter','number',P.window,'min="330" max="600" step="15"')}<div class="btns" style="margin-bottom:12px"><button class="g sm" id="manW">Sätt</button></div><p class="s mute">Lägst 330 minuter (5,5 timmar). Är du mycket sömnig på dagen trots hög effektivitet: öka med 15 minuter.</p></details>`;
+  }
+  return h+'</div>';
+}
+function doAdjust(){
+  const pl=plan();if(pl.phase!=='justera')return;
+  if(val('sf1')||val('sf2')){clearDrafts('sf');setP({paused:true});toast('Sömnfönstret är pausat');return}
+  if(val('sf4')&&pl.se>=85){clearDrafts('sf');setP({done:true,windowSet:today()});toast('Bra! Behåll fönstret.');return}
+  const w=adjustTo(pl,val('sf3'));clearDrafts('sf');applyWindow(w);
+}
+function applyWindow(w){const P=Object.assign({},S.profile);P.hist=(P.hist||[]).concat([{date:today(),w}]);P.window=w;P.windowSet=today();put('profile','profile',P);toast('Sömnfönstret: '+fmtT(toMin(P.wake)-w)+'–'+P.wake)}
+function somnView(){
+  const N=nights().slice(-14).reverse();
+  return`<section><h1>Sömn</h1></section><section class="grid">${diaryForm()}${windowCard()}</section>
+<section class="card"><h2>Reglerna (stimuluskontroll)</h2><ul class="r">
+<li>Gå och lägg dig när du är <b>sömnig</b> (ögonlocken tunga), inte bara trött, och tidigast vid fönstrets start.</li>
+<li>Använd sängen bara för sömn och sex.</li>
+<li>Är du vaken och irriterad, ungefär 15–20 minuter (uppskatta, titta inte på klockan): gå upp, gör något lugnt i dämpat ljus, gå tillbaka när du är sömnig. Upprepa vid behov.</li>
+<li>Stig upp vid samma tid varje morgon, oavsett hur natten var.</li>
+<li>Ingen tupplur under de första veckorna.</li></ul>
+<p class="s mute" style="margin-top:10px">Första 1–3 veckorna blir du ofta tröttare. Det är förväntat och ett tecken på att sömntrycket byggs upp. Kör inte bil när du är sömnig.</p></section>
+<section class="card"><h2>Senaste nätterna</h2>${N.length?`<table class="stack"><thead><tr><th>Natt</th><th>I säng</th><th>Sömn</th><th>Effektivitet</th><th>Kvalitet</th><th></th></tr></thead><tbody>${N.map(n=>`<tr><td>${wd(n.date)} ${shortDate(n.date)}</td><td>${fmtD(n.tib)}</td><td>${fmtD(n.tst)}</td><td><span class="pill ${n.se>=85?'ok':n.se>=75?'w':'a'}">${Math.round(n.se)} %</span></td><td>${n.e.q}/5</td><td><button class="g sm" data-edit="${n.date}">Ändra</button></td></tr>`).join('')}</tbody></table>`:'<p class="mute">Inga nätter loggade än.</p>'}</section>
+<section><button class="g" id="openSetup">Inställningar</button></section>`;
+}
+
+/* ----- oro ----- */
+const outcomeDue=()=>worries().filter(w=>w.status!=='parkerad'&&!w.outcome&&(w.due?w.due<today():dayDiff(dstr(new Date(w.ts)),today())>=7));
+function parkWorry(text,due){if(!text)return;const id=uid();put('worries',id,{id,ts:Date.now(),text,due:due||'',status:'parkerad'});toast('Parkerad till orostiden')}
+let wt={on:false,end:0,iv:null},open={};
+function worryItem(w){
+  const o=open[w.id];
+  let h=`<div class="worry"><p style="margin:0 0 6px"><b>${esc(w.text)}</b></p><p class="s mute" style="margin:0 0 6px">${new Date(w.ts).toLocaleDateString('sv-SE')}${w.due?' · kan hända '+esc(w.due):''}</p>`;
+  if(!o)h+=`<div class="btns" style="margin-top:4px"><button class="sm g" data-wk="${w.id}|gone">Inte aktuell längre</button><button class="sm g" data-wk="${w.id}|prak">Praktisk: jag kan göra något</button><button class="sm g" data-wk="${w.id}|hyp">Hypotetisk: tänk om …</button></div>`;
+  else if(o==='prak')h+=`<div class="note">Problemlösning: Vad är problemet konkret? Lista möjliga lösningar utan att värdera dem, välj den som är bäst nog, och bestäm första lilla steget.</div>${ta('ws_'+w.id,'Första konkreta steget','T.ex. mejla chefen och fråga om deadline')}${inp('wn_'+w.id,'När gör du det?','text','')}<div class="btns"><button class="sm" data-wd="${w.id}|prak">Klar</button><button class="sm g" data-wk="${w.id}|x">Tillbaka</button></div>`;
+  else if(o==='hyp')h+=`<div class="note">Det här är en tänk-om-tanke om något som inte går att lösa nu. Målet är inte att bli säker utan att låta osäkerheten finnas. Säg tyst: <i>"Jag märker att jag har tanken att …"</i>. Fråga dig: Om det värsta hände, hur skulle jag ta mig igenom det? Vad är mest troligt? Låt sedan tanken vara och vänd uppmärksamheten till det du gör.</div>${ta('ws_'+w.id,'Hur skulle du hantera det om det hände? (valfritt)')}<div class="btns"><button class="sm" data-wd="${w.id}|hyp">Släpp den</button><button class="sm g" data-to-thought="${w.id}">Granska tanken noggrannare</button><button class="sm g" data-wk="${w.id}|x">Tillbaka</button></div>`;
+  return h+'</div>';
+}
+function thoughtForm(){
+  return`<div class="card" id="tform"><h2>Granska en tanke</h2><p class="s mute">För tankar som fastnar. Skriv ner, pröva, formulera en mer balanserad version.</p>
+${ta('t_sit','Situation','Vad hände, var, när?')}${ta('t_th','Automatisk tanke','Vad gick genom huvudet?')}
+<div class="row">${inp('t_em','Känsla','text','','placeholder="Ångest, skam …"')}${inp('t_b','Styrka 0–100','number','','min="0" max="100"')}</div>
+${ta('t_for','Vad talar för tanken?')}${ta('t_ag','Vad talar emot den? Vad skulle du säga till en vän?')}
+<div class="btns"><button class="g" id="askAI" ${aiOK?'':'hidden'}>Hjälp mig ställa frågor</button></div><p class="s mute" id="aiNote" ${aiOK?'':'hidden'}>Ger frågor en gång per tanke, ingen chatt. Texten skickas till Claude (Anthropic) för att formulera frågorna.</p><div id="aiOut">${ai.text?`<div class="ai">${esc(ai.text)}</div>`:''}</div>
+${ta('t_bal','Mer balanserad tanke')}${inp('t_a','Styrka på känslan nu, 0–100','number','','min="0" max="100"')}
+<div class="btns"><button id="saveT">Spara</button></div></div>`;
+}
+const UNC=['Lätt: skicka ett sms utan att läsa igenom det en extra gång','Lätt: välj restaurang eller film utan att kolla recensioner','Lätt: fatta ett litet beslut på under en minut','Medel: skicka ett jobbmejl utan att läsa om det','Medel: delegera en uppgift och kontrollera inte hur den görs','Medel: säg "jag återkommer" och låt frågan vara obesvarad en dag','Svår: avstå från att be någon om bekräftelse en hel dag','Svår: planera en ledig dag utan schema','Svår: låt bli att googla ett välkänt, ofarligt symtom i en vecka (nya eller allvarliga symtom: ring 1177)'];
+function oroView(){
+  const P=S.profile,W=worries(),parked=W.filter(w=>w.status==='parkerad'),due=outcomeDue(),withO=W.filter(w=>w.outcome),notHap=withO.filter(w=>w.outcome==='nej').length;
+  const rem=wt.on?Math.max(0,Math.round((wt.end-Date.now())/1000)):P.worryLen*60;
+  return`<section><h1>Oro</h1><p class="mute" style="max-width:70ch">Orosparkering: när en orostanke dyker upp under dagen, skriv ner den kort och skjut upp den till orostiden. Det tränar upp känslan av att oron går att styra, och många tankar känns mindre viktiga när orostiden väl kommer.</p></section>
+<section class="grid"><div class="card"><h3>Parkera</h3>${inp('w_text','Orostanke','text','','placeholder="Tänk om …"')}${inp('w_due','Om den handlar om något som kan hända: när? (valfritt)','date','')}<div class="btns"><button id="parkW">Parkera</button></div></div>
+<div class="card"><h3>Orostid</h3><div class="timer" id="wtTime">${pad(Math.floor(rem/60))}:${pad(rem%60)}</div><p class="s mute">${esc(P.worryTime)}, ${P.worryLen} minuter. Sitt på samma plats, inte i sängen. När tiden är slut: sluta, även mitt i.</p><div class="btns"><button id="wtBtn">${wt.on?'Avsluta':'Starta orostid'}</button></div></div></section>
+<section class="card"><h2>Parkerade tankar (${parked.length})</h2>${parked.length?parked.map(worryItem).join(''):'<p class="mute">Inga parkerade tankar just nu.</p>'}</section>
+${due.length?`<section class="card hi"><h2>Utfallskoll</h2><p class="s mute">Hände det du oroade dig för? Det här bygger upp egna bevis för hur ofta oron faktiskt slår in.</p>${due.map(w=>`<div class="worry"><p style="margin:0 0 6px">${esc(w.text)}</p><div class="btns" style="margin-top:4px"><button class="sm g" data-out="${w.id}|nej">Nej</button><button class="sm g" data-out="${w.id}|delvis">Delvis</button><button class="sm g" data-out="${w.id}|ja">Ja</button></div></div>`).join('')}</section>`:''}
+${withO.length?`<section class="card"><h3>Dina egna bevis</h3><p><span class="stat">${notHap} av ${withO.length}</span><br>orostankar handlade om något som inte inträffade.</p>${withO.filter(w=>w.outcome!=='nej').length?`<p class="s mute">När något hände: ${withO.filter(w=>w.outcome!=='nej'&&w.coped).length} gånger hanterade du det bättre än du trodde.</p>`:''}</section>`:''}
+<section class="grid">${thoughtForm()}
+<div>${expHTML()}<div class="card" style="margin-top:16px"><h3>Sparade tankegranskningar</h3>${Object.values(S.thoughts).sort((a,b)=>b.ts-a.ts).slice(0,5).map(t=>`<details style="background:var(--deep)"><summary>${esc(t.th.slice(0,60))}</summary><p class="s"><b>Balanserad tanke:</b> ${esc(t.bal)}</p><p class="s mute">Känsla ${esc(t.b)} → ${esc(t.a)}</p></details>`).join('')||'<p class="mute s">Inga än.</p>'}</div></div></section>
+<section class="grid">${leavesHTML()}</section>`;
+}
+function saveThought(){
+  const t={id:uid(),ts:Date.now(),sit:val('t_sit'),th:val('t_th'),em:val('t_em'),b:val('t_b'),for:val('t_for'),ag:val('t_ag'),bal:val('t_bal'),a:val('t_a')};
+  if(!t.th){toast('Skriv ner tanken först');return}
+  clearDrafts('t_');ai={};put('thoughts',t.id,t);toast('Sparat');
+}
+let aiOK=false;
+async function askAI(){
+  const s=await window.claude?.use?.('sample');if(!s){toast('Inte tillgängligt här');return}
+  const th=val('t_th');if(!th){toast('Skriv ner tanken först');return}
+  const prompt=`Du är en samtalsguide som arbetar enligt KBT för generaliserad oro. Personen har skrivit ner en orostanke. Svara på svenska.
+Regler: Ge INTE lugnande försäkringar eller besked om att det kommer att gå bra (det förstärker oro på sikt). Ställ istället 3–4 korta sokratiska frågor som hjälper personen att själv pröva tanken (sannolikhet, värsta/bästa/troligaste utfall, hur hen skulle hantera det, vad hen skulle säga till en vän). Namnge eventuell tankefälla (t.ex. katastroftänkande, tankeläsning) i en mening. Föreslå sist ett litet beteendeexperiment eller osäkerhetsövning kopplat till tanken. Högst 160 ord, ingen markdown-formatering utöver radbrytningar. Om texten tyder på risk för självskada: hänvisa vänligt till 112 eller Självmordslinjen 90101 och avsluta.
+Situation: ${val('t_sit')}
+Tanke: ${th}
+Känsla: ${val('t_em')} ${val('t_b')}
+Det som talar för: ${val('t_for')}
+Det som talar emot: ${val('t_ag')}`;
+  const out=$('#aiOut');out.innerHTML='<div class="ai">Tänker …</div>';const box=out.firstChild;
+  try{const r=await s(prompt,{modelTier:'default',cache:false,onText:({text})=>{box.textContent=text}});ai.text=r.text;box.textContent=r.text}
+  catch(e){box.textContent=e&&e.code==='rate_limited'?'För många frågor just nu, försök om en stund.':'Det gick inte att få svar just nu.';ai={}}
+}
+
+/* ----- röst ----- */
+let voiceOn=false;
+async function speak(t){if(!voiceOn)return;try{const v=await window.claude?.use?.('tts');if(v){v.speak(t,{language:'sv',rate:0.85}).catch(()=>{});return}}catch(e){}
+  try{const s=speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='sv-SE';u.rate=0.85;const sv=s.getVoices().find(x=>/^sv/i.test(x.lang));if(sv)u.voice=sv;s.speak(u)}catch(e){}}
+function hush(){window.claude?.use?.('tts').then(v=>v&&v.stop()).catch(()=>{});try{speechSynthesis.cancel()}catch(e){}}
+/* ----- tillämpad avslappning ----- */
+const PMR=[['händer och underarmar','knyt båda händerna hårt'],['överarmar','böj armarna och spänn överarmarna'],['pannan','höj ögonbrynen så högt du kan'],['ögon och kinder','kläm ihop ögonen'],['käken','bit ihop tänderna, lagom hårt'],['nacken','tryck försiktigt hakan mot bröstet'],['axlarna','dra upp axlarna mot öronen'],['bröst och övre rygg','dra ihop skulderbladen'],['magen','spänn magmusklerna'],['låren','spänn låren'],['vader och fötter','dra tårna upp mot dig']];
+const RXM={full:['Hela (cirka 5 min)',()=>[['Sätt dig eller lägg dig bekvämt. Blunda om du vill. Andas lugnt.',10],...PMR.flatMap(([g,a])=>[[`Spänn: ${a}. Håll kvar spänningen.`,6],[`Släpp. Låt ${g} bli tunga och mjuka. Känn skillnaden mellan spänd och avslappnad.`,20]]),['Stanna kvar en stund. Tänk tyst "slappna av" på varje utandning.',25]]],
+ slapp:['Bara släpp (cirka 3 min)',()=>[['Sätt dig bekvämt och andas lugnt.',8],...PMR.map(([g])=>[`Släpp all spänning i ${g}.`,12]),['Fortsätt andas lugnt. "Slappna av" på varje utandning.',20]]],
+ signal:['Signal (cirka 2 min)',()=>[['Andas lugnt genom näsan.',6],...Array.from({length:10},(_,i)=>[[`Andas in …`,4],[`… och ut. Tänk: slappna av.`,6]]).flat(),['Bra. Använd signalen i vardagen när du märker spänning.',8]]]};
+let rx={on:false,mode:'full',i:0,steps:[],t:null,cur:'',left:0};
+function relaxHTML(){
+  const pct=rx.steps.length?Math.round(rx.i/rx.steps.length*100):0;
+  return`<div class="card"><h2>Avslappningsträning</h2><p class="s mute">En kortare version inspirerad av Östs tillämpade avslappning. Träna dagtid eller tidig kväll: först hela varianten dagligen i 1–2 veckor, sedan "bara släpp", sist "signal" som du kan använda mitt i vardagen. Vissa känner obehag eller mer oro när de slappnar av. Det är ofarligt och brukar minska med träning; öppna ögonen och fortsätt i din takt.</p>
+<div class="btns" style="margin-top:0">${Object.entries(RXM).map(([k,[l]])=>`<button class="sm ${rx.mode===k?'':'g'}" data-rxm="${k}" ${rx.on?'disabled':''}>${l}</button>`).join('')}</div>
+<div class="rx" id="rxTxt" aria-live="polite">${rx.on?esc(rx.cur):'Tryck på Starta när du sitter bekvämt.'}</div><div class="prog"><i id="rxBar" style="width:${pct}%"></i></div>
+${cb('rx_v','Läs upp instruktionerna',voiceOn)}<div class="btns"><button id="rxB">${rx.on?'Avbryt':'Starta'}</button></div></div>`;
+}
+function rxStep(){
+  if(!rx.on)return;if(rx.i>=rx.steps.length){rx.on=false;rx.cur='';if(!logged('relax'))setLog('relax');toast('Klart. Bra jobbat.');render();return}
+  const[t,s]=rx.steps[rx.i];rx.cur=t;const el=$('#rxTxt'),b=$('#rxBar');if(el)el.textContent=t;if(b)b.style.width=Math.round(rx.i/rx.steps.length*100)+'%';
+  speak(t);rx.i++;rx.t=setTimeout(rxStep,s*1000);
+}
+/* ----- löv på en ström ----- */
+const leavesHTML=()=>`<div class="card"><h2>Löv på en ström</h2><p class="s mute">Skriv en tanke som snurrar. Lägg den på ett löv och se den flyta förbi. Målet är inte att bli av med tanken, utan att se den som en tanke bland andra, inte som en sanning eller en order. Sparas inte.</p>
+<div class="stream" id="stream" aria-hidden="true"></div><div style="display:flex;gap:8px"><input id="lv_t" placeholder="Tänk om …" style="flex:1"><button id="leafB">Lägg på löv</button></div></div>`;
+function addLeaf(){const i=$('#lv_t'),t=i.value.trim();if(!t)return;i.value='';const st=$('#stream');if(!st)return;
+  const d=document.createElement('div');d.className='leaf';d.style.top=(10+Math.random()*90)+'px';const s=document.createElement('span');s.textContent='Jag har tanken att '+t.replace(/^jag (har tanken att )?/i,'');d.appendChild(s);st.appendChild(d);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)setTimeout(()=>d.style.opacity=0,6000);setTimeout(()=>d.remove(),17000)}
+/* ----- sömnig eller trött ----- */
+function sleepyHTML(){if(blocked())return'';return`<div class="card"><h2>Sömnig eller bara trött?</h2><p class="s mute">Gå och lägg dig när du är <b>sömnig</b>: tunga ögonlock, du nickar till, gäspar. <b>Trött</b> är när du är sliten men vaken i huvudet. Då ligger du oftast vaken.</p>
+${cb('sl1','Ögonlocken är tunga eller jag nickar till')}${cb('sl2','Jag gäspar och tappar fokus på det jag läser eller tittar på')}${cb('sl3','Huvudet går på högvarv')}
+<div class="btns"><button id="sleepyB">Ska jag gå och lägga mig?</button></div><div id="slOut"></div></div>`}
+function sleepyAnswer(){
+  const bt=bedtime(),n=new Date(),nm=n.getHours()*60+n.getMinutes(),a=val('sl1'),b=val('sl2'),c=val('sl3');let t;
+  if(bt!=null&&span(nm,bt)>0&&span(nm,bt)<360)t=`Inte än. Ditt sömnfönster börjar ${fmtT(bt)}. Även om du är sömnig nu bygger väntan upp sömntrycket. Gör något lugnt i dämpat ljus och stå emot att nicka till i soffan.`;
+  else if(c)t='Tankarna snurrar. Skriv ner det som snurrar och ett nästa steg (Konstruktiv oro ovan), gör andningen i fem minuter och kolla igen om 20 minuter.';
+  else if(a||b)t='Ja, gå och lägg dig nu. Om du ligger vaken och irriterad en stund: gå upp igen, utan att titta på klockan.';
+  else t='Du verkar trött men inte sömnig. Gör något lugnt i dämpat ljus i 20–30 minuter och kolla igen. Det är okej att lägga sig senare än fönstret börjar.';
+  $('#slOut').innerHTML=`<div class="note">${t}</div>`;
+}
+/* ----- experiment ----- */
+function expHTML(){
+  const X=Object.values(S.exp||{}).sort((a,b)=>b.ts-a.ts),pend=X.filter(x=>!x.doneAt),done=X.filter(x=>x.doneAt);
+  const did=done.filter(x=>x.kept!=='no'),kept=done.filter(x=>!x.kept||x.kept==='full').length,lvl=Math.floor(did.length/10)+1,rung=did.length%10;
+  const bad=done.filter(x=>x.bad&&x.bad!=='nej').length,pp=done.length?Math.round(avg(done.map(x=>+x.pp||0))):0;
+  return`<div class="card"><h2>Osäkerhetsexperiment</h2><p class="s mute">Gör något litet där utgången är osäker, och fortsätt sedan med dagen utan att kontrollera eller fråga. <b>Ett experiment lyckas när du gör det, även om ångesten är hög.</b></p>
+<p style="margin:12px 0 4px"><b>Modighetsstegen</b> · nivå ${lvl}</p><div style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px">${Array.from({length:10},(_,i)=>`<div style="height:22px;border-radius:5px;background:${i<rung?'var(--acc)':'var(--deep)'};border:1px solid var(--line)"></div>`).join('')}</div>
+<p class="s mute" style="margin-top:6px">${did.length?`${did.length} genomförda. Du fortsatte med dagen trots osäkerheten ${kept} gånger.`:'Varje genomfört experiment är ett steg. Tio steg ger en ny nivå.'}</p>
+<label for="x_pick">Välj ett experiment</label><select id="x_pick">${UNC.map((u,i)=>`<option value="${i}" ${String(dv('x_pick','0'))===String(i)?'selected':''}>${u}</option>`).join('')}<option value="own" ${dv('x_pick','')==='own'?'selected':''}>Eget experiment …</option></select>
+${dv('x_pick','')==='own'?inp('x_own','Ditt experiment','text',''):''}
+${ta('x_pred','Vad tror du ska hända?')}<div class="row">${inp('x_pp','Risk att det går dåligt (0–100 %)','number','','min="0" max="100" inputmode="numeric"')}${inp('x_pa','Ångest du räknar med (0–10)','number','','min="0" max="10" inputmode="numeric"')}</div>
+<div class="btns"><button id="planX">Planera experimentet</button></div>
+${pend.map(x=>`<div class="worry"><p style="margin:0"><b>${esc(x.text)}</b></p><p class="s mute" style="margin:4px 0">Du trodde: ${esc(x.pred)||'–'} · risk ${esc(x.pp)} % · ångest ${esc(x.pa)}/10</p>${ta('xo_'+x.id,'Vad hände?')}<div class="row">${inp('xa_'+x.id,'Ångest under tiden (0–10)','number','','min="0" max="10" inputmode="numeric"')}<div><label for="xb_${x.id}">Gick det dåligt?</label><select id="xb_${x.id}"><option value="nej">Nej</option><option value="delvis">Delvis</option><option value="ja">Ja</option></select></div></div><div class="btns"><button class="sm" data-xr="${x.id}|full">Jag gjorde det och fortsatte med dagen</button><button class="sm g" data-xr="${x.id}|part">Jag gjorde det men fastnade i oron</button><button class="sm g" data-xr="${x.id}|no">Det blev inte av</button><button class="sm g" data-xdel="${x.id}">Ta bort</button></div></div>`).join('')}
+${done.length?`<p style="margin-top:14px">Du bedömde risken för ett dåligt utfall till i snitt <b>${pp} %</b>. Det gick dåligt i <b>${bad} av ${done.length}</b>.</p>`:''}</div>`;
+}
+function planExp(){const pk=val('x_pick'),text=pk==='own'?val('x_own'):UNC[+pk];if(!text){toast('Skriv ditt experiment');return}
+  const id=uid();clearDrafts('x_');put('exp',id,{id,ts:Date.now(),text,pred:val('x_pred'),pp:val('x_pp'),pa:val('x_pa')});toast('Planerat. Gör det idag.')}
+/* ----- kväll ----- */
+let pacer={on:false,t:null};
+const SHUFFLE=['KUDDE','HAVET','SKOGEN','LAMPA','VINTER','BRYGGA','MOLN','TRÄDGÅRD'];
+function kvallView(){
+  const P=S.profile,bt=bedtime(),ref=bt??toMin('23:00'),wtm=toMin(P.worryTime);
+  const steps=[...(SO()?[]:[[wtm,'Orostid','Dagens enda oropass. Gå igenom parkerade tankar.']]),[ref-60,'Varva ner','Dämpat ljus, inga jobbmejl, något lugnt du tycker om. Skärm går bra om innehållet är lugnt.'],[ref,'Sängdags','När du är sömnig'+(bt!=null?', tidigast nu.':'.')],[toMin(P.wake),'Upp','Samma tid varje dag. Dagsljus direkt.']];
+  return`<section><h1>Kväll</h1><p class="mute" style="max-width:70ch">Sömn går inte att framkalla. Ju mer man försöker, desto vakare blir man. Övningarna här är inga sömnpiller, utan något att göra i stället för att jaga sömnen.</p></section>
+<section class="card"><h2>Din kväll</h2>${steps.map(([m,t,d])=>`<div style="display:grid;grid-template-columns:70px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line)"><div class="stat" style="font-size:20px">${fmtT(m)}</div><div><b>${t}</b><br><span class="s mute">${d}</span></div></div>`).join('')}</section>
+<section class="grid">${SO()?'':`<div class="card"><h2>Något som snurrar?</h2><p class="s mute">Skriv ner det och lägg det på listan till morgondagens orostid. Om tanken kommer tillbaka i natt: "Den är redan nedskriven."</p>
+${inp('cw_t','Det som snurrar','text','','placeholder="Tänk om …"')}<div class="btns"><button id="saveCW">Parkera till i morgon</button></div></div>`}
+<div class="card"><h2>Lugn andning</h2><p class="s mute">In 4 sekunder, ut 6. Långsam utandning dämpar pulsen. Gör det för att landa, inte för att somna.</p><div class="pacer" id="pacer">${pacer.on?'':'Start'}</div><div class="btns" style="justify-content:center"><button id="pacBtn">${pacer.on?'Stopp':'Starta'}</button></div><p class="s mute" id="pacTxt" style="text-align:center"></p></div></section>
+<section class="grid">${sleepyHTML()}${relaxHTML()}</section>
+<section class="grid"><div class="card"><h2>Kan inte sova?</h2><ol style="padding-left:1.2em;margin:0"><li>Titta inte på klockan.</li><li>Ligger du vaken och irriterad eller orolig en stund (cirka 15–20 min, känn efter): gå upp.</li><li>Sitt i dämpat ljus och gör något lugnt: läsa, lyssna, andningsövningen.</li><li>Gå tillbaka när ögonlocken blir tunga. Upprepa om det behövs.</li><li>Stig upp på samma tid i morgon ändå.</li></ol><p class="s mute" style="margin-top:10px">Kommer orostankar: notera dem på ett papper vid sängen och säg till dig själv att de ${SO()?'får vänta till i morgon':'tas upp på orostiden'}.</p></div>
+<div class="card"><h2>Tankeblandaren</h2><p class="s mute">Något att låta tankarna göra i stället för att älta. För varje bokstav i ordet: kom på ord som börjar på den och föreställ dig varje sak en sekund. Försök inte somna. Om du ändå är vaken och irriterad: gå upp. Forskningsstödet är begränsat.</p><p class="stat" id="shuf">${SHUFFLE[new Date().getDate()%SHUFFLE.length]}</p><div class="btns"><button class="g sm" id="shufB">Nytt ord</button></div></div></section>`;
+}
+function startPacer(){
+  const el=$('#pacer'),tx=$('#pacTxt');if(!el)return;pacer.on=true;let inh=true;
+  const red=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const step=()=>{if(!$('#pacer')){stopPacer();return}const d=inh?4:6;const e=$('#pacer');e.textContent=inh?'Andas in':'Andas ut';if(!red){e.style.transition=`transform ${d}s ease-in-out`;e.style.transform=`scale(${inh?1:.55})`}inh=!inh;pacer.t=setTimeout(step,d*1000)};
+  step();$('#pacBtn').textContent='Stopp';tx.textContent='';
+}
+function stopPacer(){pacer.on=false;clearTimeout(pacer.t);const e=$('#pacer');if(e){e.style.transform='scale(.55)';e.textContent='Start';$('#pacBtn').textContent='Starta'}}
+
+/* ----- framsteg ----- */
+const GAD=['Känt dig nervös, ängslig eller väldigt stressad','Inte kunnat sluta oroa dig eller kontrollera din oro','Oroat dig för mycket för olika saker','Haft svårt att slappna av','Varit så rastlös att du har haft svårt att sitta still','Blivit lätt irriterad eller retlig','Känt dig rädd för att något hemskt skulle hända'];
+const GOPT=['Inte alls','Flera dagar','Mer än hälften av dagarna','Nästan varje dag'];
+function framView(){
+  const P0=S.profile;
+  const N=nights(),l14=N.slice(-14),a=N.slice(-7),b=N.slice(-14,-7);
+  const m=(arr,k)=>arr.length?avg(arr.map(n=>n[k])):null;
+  const fig=(lab,x,y,f)=>`<div class="card"><p class="s mute" style="margin:0">${lab}</p><div class="stat">${x==null?'–':f(x)}</div><p class="s mute" style="margin:0">${y==null||x==null?'senaste 7 nätter':'förra veckan '+f(y)}</p></div>`;
+  const G=Object.entries(S.gad).sort((p,q)=>p[0]<q[0]?-1:1);
+  const lastG=G.slice(-1)[0],gDue=!lastG||dayDiff(lastG[0],today())>=14;
+  const W=worries(),wk=d=>W.filter(w=>dayDiff(dstr(new Date(w.ts)),today())<d).length;
+  const sev=s=>s<5?'minimal':s<10?'mild':s<15?'måttlig':'svår';
+  const L14=Array.from({length:14},(_,i)=>addDays(today(),-i)),D14=L14.filter(d=>S.diary[d]),wk0=toMin(P0.wake),btx=bedtime();
+  const upOk=D14.filter(d=>Math.abs(((toMin(S.diary[d].up||S.diary[d].wake)-wk0+720)%1440)-720)<=30).length;
+  const bedOk=btx==null?null:D14.filter(d=>span(btx,toMin(S.diary[d].bed))<=720||span(toMin(S.diary[d].bed),btx)<=15).length;
+  const wt14=L14.filter(d=>logged('worry',d)).length,oroL=L14.map(oroOf).filter(x=>x!=null),oroP=Array.from({length:14},(_,i)=>oroOf(addDays(today(),-14-i))).filter(x=>x!=null);
+  const pc=(a,b)=>b?Math.round(a/b*100)+' %':'–';
+  return`<section><h1>Framsteg</h1></section>
+<section class="card"><h2>Det du gör</h2><p class="s mute">Senaste 14 dagarna. Det här är det som driver förbättringen.</p><div class="grid" style="margin-top:8px">
+<div><div class="stat">${D14.length}/14</div><p class="s mute" style="margin:0">dagar med dagbok</p></div>
+<div><div class="stat">${pc(upOk,D14.length)}</div><p class="s mute" style="margin:0">morgnar uppe inom 30 min från ${esc(P0.wake)}</p></div>
+${bedOk!=null?`<div><div class="stat">${pc(bedOk,D14.length)}</div><p class="s mute" style="margin:0">nätter inte i säng före fönstret</p></div>`:''}
+${SO()?'':`<div><div class="stat">${wt14}/14</div><p class="s mute" style="margin:0">dagar med orostid</p></div>`}</div>${L14.some(d=>medOf(d))?`<p class="s mute" style="margin-top:10px">Sömnmedel ${L14.filter(d=>medOf(d)).length} av 14 nätter.</p>`:''}</section>
+${SO()?'':`<section class="card"><h2>Oro per dag</h2>${oroL.length?`<p><span class="stat">${avg(oroL).toFixed(1)}</span> <span class="mute">av 10 i snitt senaste 14 dagarna${oroP.length?`, före det ${avg(oroP).toFixed(1)}`:''}</span></p>${sparkOro(28)}`:'<p class="mute">Skatta din oro på Idag varje kväll, så syns kurvan här.</p>'}</section>`}
+<section class="grid">${fig('Sömneffektivitet',m(a,'se'),m(b,'se'),x=>Math.round(x)+' %')}${fig('Sömn per natt',m(a,'tst'),m(b,'tst'),fmtD)}${fig('Tid att somna',a.length?avg(a.map(n=>+n.e.sol)):null,b.length?avg(b.map(n=>+n.e.sol)):null,x=>Math.round(x)+' min')}${SO()?'':fig('Parkerade tankar 7 dagar',wk(7),null,x=>x)}</section>
+<section class="card"><h2>Sömneffektivitet per natt</h2>${l14.length?`<div class="bars">${l14.map(n=>`<div class="b ${n.se>=85?'ok':n.se<75?'lo':''}" style="height:${Math.max(2,n.se)}%" title="${Math.round(n.se)} %"></div>`).join('')}<div class="ref" style="bottom:85%"><span>85 %</span></div></div><div class="xl">${l14.map(n=>`<span>${shortDate(n.date)}</span>`).join('')}</div><p class="s mute" style="margin-top:10px">Mål: 85 % eller mer. Det är andelen av tiden i sängen som du faktiskt sover.</p>`:'<p class="mute">Logga några nätter så syns kurvan här.</p>'}</section>
+<section class="grid">${SO()?'':`<div class="card ${gDue?'hi':''}"><h2>Oro varannan vecka (GAD-7)</h2><p class="s mute">Under de senaste 14 dagarna, hur ofta har du besvärats av följande problem?${lastG&&!gDue?` Nästa gång om ${14-dayDiff(lastG[0],today())} dagar.`:''}</p>
+${GAD.map((q,i)=>`<div><label for="g_${i}">${i+1}. ${q}</label><select id="g_${i}">${GOPT.map((o,j)=>`<option value="${j}" ${String(dv('g_'+i,''))===String(j)?'selected':''}>${o}</option>`).join('')}</select></div>`).join('')}
+<div class="btns"><button id="saveG">Spara</button></div><p class="s mute">GAD-7 (Spitzer, Williams, Kroenke m.fl.), svensk version. Poäng 0–4 minimal, 5–9 mild, 10–14 måttlig, 15–21 svår oro.</p></div>`}
+<div class="card">${SO()?'':`<h2>Utveckling</h2>${G.length?`<div class="bars" style="height:120px">${G.slice(-12).map(([d,s])=>`<div class="b ${s<5?'ok':s>=10?'lo':''}" style="height:${Math.max(3,s/21*100)}%" title="${s}"></div>`).join('')}</div><div class="xl">${G.slice(-12).map(([d])=>`<span>${shortDate(d)}</span>`).join('')}</div><p style="margin-top:10px">Senast: <b>${lastG[1]}</b> (${sev(lastG[1])})${G.length>1?`, första: ${G[0][1]}`:''}.</p>`:'<p class="mute">Ingen mätning än.</p>'}
+${lastG&&lastG[1]>=10?'<div class="note w">Ett värde på 10 eller mer tyder på besvär av kliniskt betydelsefull grad. Överväg att kontakta vården (1177) för en bedömning; KBT med behandlare, även via internet, har god effekt.</div>':''}
+`}<h3 style="margin-top:${SO()?0:20}px">Dela med vården</h3><p class="s mute">Kopiera en sammanfattning av sömndagbok och skattningar.</p><div class="btns"><button class="g" id="copySum">Kopiera sammanfattning</button></div></div></section>`;
+}
+function summary(){
+  const N=nights().slice(-28),G=Object.entries(S.gad).sort();
+  return['Sömndagbok (natt, tid i säng, sömn, effektivitet, insomning min, vaken min, kvalitet)',...N.map(n=>`${n.date}\t${fmtD(n.tib)}\t${fmtD(n.tst)}\t${Math.round(n.se)} %\t${n.e.sol}\t${n.e.waso}\t${n.e.q}/5`),'',`Sömnfönster: ${S.profile.window?fmtD(S.profile.window)+' ('+S.profile.method+')':'ej startat'}`,'','GAD-7:',...G.map(([d,s])=>`${d}\t${s}`),'','Sömnmedel (natt, preparat, dos):',...Object.keys(S.log).sort().filter(d=>S.log[d].med).slice(-28).map(d=>`${d}\t${S.log[d].med.name||''}\t${S.log[d].med.dose||''}`)].join('\n');
+}
+
+/* ----- lär dig ----- */
+const LEARN=[
+['Varför sömnen krånglar och varför det går att vända','Sömn styrs av två system: <b>sömntryck</b> som byggs upp ju längre du är vaken, och <b>dygnsrytmen</b> som avgör när kroppen är inställd på sömn. Vid långvarig sömnlöshet har tre saker oftast hakat i varandra: du ligger länge i sängen för att "ta igen" sömn (sömntrycket späds ut), sängen har blivit förknippad med att vara vaken och orolig, och du anstränger dig för att sova, vilket höjer anspänningen. KBT-I bryter alla tre.'],
+['Varför sömnrestriktion fungerar','Genom att bara vara i sängen ungefär lika länge som du faktiskt sover byggs sömntrycket upp. Sömnen blir djupare och mer sammanhängande, och när effektiviteten är hög ökas tiden stegvis. Det kännas tungt de första veckorna. KBT-I är förstahandsbehandling för långvarig sömnlöshet enligt europeiska och amerikanska riktlinjer, och effekten håller i sig längre än sömnmedel. Digital KBT-I har också visat god effekt i randomiserade studier.'],
+['Vad är oro, egentligen?','Oro är tankar om framtiden i formen "tänk om …". Den känns produktiv, men oftast är den ett försök att bli säker på något som inte går att veta. Kortsiktigt minskar oron obehaget (det känns som att man förbereder sig), vilket gör att vanan förstärks. Vid långvarig oro brukar två saker spela stor roll: att det är svårt att tåla ovisshet, och föreställningar om oron själv ("den hjälper mig" eller "den är farlig och okontrollerbar").'],
+['Praktisk eller hypotetisk oro','<b>Praktisk oro</b> gäller ett verkligt problem som går att påverka nu: den ska lösas med problemlösning. <b>Hypotetisk oro</b> gäller saker som kanske aldrig händer eller som du inte kan påverka: den behöver inte lösas, utan tränas bort genom att du låter osäkerheten vara och vänder uppmärksamheten till nuet.'],
+['Varför orosparkering hjälper','Att skjuta upp oron till en fast tid tränar upp förmågan att välja när du ägnar dig åt den, och testar föreställningen att oron är okontrollerbar. Många upptäcker att tankarna känns mindre angelägna när orostiden kommer. Studier visar att metoden minskar oro, och att den ingår i de KBT-program som har bäst stöd vid generaliserat ångestsyndrom.'],
+['Om att söka trygghet','Att googla, fråga andra eller fråga en AI om "det kommer att gå bra" ger kortsiktig lättnad men håller oron vid liv. Därför ger appens AI-hjälp frågor att pröva tanken med, inte lugnande besked.'],
+['Sömnmedel och KBT-I','Det går att göra KBT-I medan man tar sömnmedel. Trappa inte ut på egen hand; gör det i samråd med läkare, gärna när sömnen har stabiliserats.'],
+];
+const larView=()=>`<section><h1>Lär dig</h1><p class="mute">Kort bakgrund till metoderna. Att förstå varför de fungerar gör det lättare att hålla i dem.</p></section><section>${LEARN.filter((_,i)=>!SO()||![2,3,4,5].includes(i)).map(([t,b])=>`<details><summary>${t}</summary><p>${b}</p></details>`).join('')}</section>`;
+
+/* ---------- rendering ---------- */
+function render(){
+  const a=document.activeElement;
+  if(a&&a.closest&&a.closest('#app')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){pending=true;return}
+  pending=false;
+  {const bn=SO()?'Sov bättre':'Sov och oroa dig mindre';const be=$('.brand');if(be&&be.textContent!==bn){be.textContent=bn;document.title=bn}}
+  $$('#nav a').forEach(x=>{x.classList.toggle('on',x.getAttribute('href')==='#'+tab);if(x.getAttribute('href')==='#oro')x.style.display=SO()?'none':''});
+  if(!S.profile||editing){$('#top').innerHTML='';$('#app').innerHTML=setupView();return}
+  $('#top').innerHTML=tab==='idag'?hero():'';
+  const v={idag:idagView,somn:somnView,oro:oroView,kvall:kvallView,framsteg:framView,lar:larView}[tab]||idagView;
+  $('#app').innerHTML=v();
+  updCalc();
+  if(tab==='kvall'&&pacer.on){pacer.on=false;clearTimeout(pacer.t);startPacer()}
+}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pending)render()},0));
+function route(){document.activeElement?.blur?.();pending=false;const h=location.hash.slice(1);tab=['idag','somn','oro','kvall','framsteg','lar'].includes(h)?h:'idag';if(tab==='oro'&&SO())tab='idag';editing=false;render();window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;const id=t.id,ds=t.dataset;
+  if(id==='saveSetup')saveSetup();
+  else if(id==='cancelSetup'){editing=false;render()}
+  else if(id==='openSetup'){editing=true;render();scrollTo(0,0)}
+  else if(id==='saveDiary')saveDiary();
+  else if(id==='applyW')applyWindow(+ds.w);
+  else if(id==='manW'){const w=r15(+val('w_man'));if(w<330||w>600){toast('Välj 330–600 minuter');return}clearDrafts('w_man');applyWindow(w)}
+  else if(ds.edit){const e2=S.diary[ds.edit];clearDrafts('d_');drafts.d_date=ds.edit;render();$('#d_date')?.scrollIntoView({behavior:'smooth',block:'center'})}
+  else if(id==='parkQ'){parkWorry(val('q_w'));clearDrafts('q_w');render()}
+  else if(id==='parkW'){parkWorry(val('w_text'),val('w_due'));clearDrafts('w_text');clearDrafts('w_due');render()}
+  else if(ds.wk){const[wid,k]=ds.wk.split('|');if(k==='gone'){put('worries',wid,Object.assign({},S.worries[wid],{status:'släppt',kind:'inaktuell',done:Date.now()}))}else{open[wid]=k==='x'?null:k;render()}}
+  else if(ds.wd){const[wid,k]=ds.wd.split('|');const w=Object.assign({},S.worries[wid],{status:'hanterad',kind:k,step:val('ws_'+wid),when:val('wn_'+wid),done:Date.now()});delete open[wid];clearDrafts('ws_'+wid);clearDrafts('wn_'+wid);put('worries',wid,w);toast(k==='prak'?'Bra, nästa steg är bestämt':'Släppt för nu')}
+  else if(ds.toThought){const w=S.worries[ds.toThought];drafts.t_th=w.text;render();$('#tform')?.scrollIntoView({behavior:'smooth'})}
+  else if(ds.out){const[wid,o]=ds.out.split('|');put('worries',wid,Object.assign({},S.worries[wid],{outcome:o,coped:o!=='nej'}))}
+  else if(id==='wtBtn'){if(wt.on){wt.on=false;clearInterval(wt.iv);render()}else{if(!logged('worry'))setLog('worry');wt.on=true;wt.end=Date.now()+S.profile.worryLen*60000;wt.iv=setInterval(()=>{const r=Math.max(0,Math.round((wt.end-Date.now())/1000)),el=$('#wtTime');if(el)el.textContent=pad(Math.floor(r/60))+':'+pad(r%60);if(r<=0){wt.on=false;clearInterval(wt.iv);toast('Orostiden är slut. Gå vidare med dagen.');render()}},1000);render()}}
+  else if(id==='saveT')saveThought();
+  else if(id==='askAI')askAI();
+  else if(id==='saveCW'){const tx=val('cw_t');if(!tx)return;clearDrafts('cw_');parkWorry(tx)}
+  else if(ds.set){const[fid,v]=ds.set.split('|'),el=document.getElementById(fid);if(el){el.value=v;drafts[fid]=v;updCalc()}t.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('g',x!==t))}
+  else if(ds.oro!=null)setOro(+ds.oro);
+  else if(ds.dose){if(ds.dose==='annan'){medOpen=true;render()}else if(ds.dose==='0')setMed(false);else setMed({name:medName()||'Sömnmedel',dose:ds.dose})}
+  else if(id==='medCancel'){medOpen=false;render()}
+  else if(id==='saveMed'){const v={name:val('m_name')||medName()||'Sömnmedel',dose:val('m_dose')};if(!v.dose){toast('Skriv dosen');return}clearDrafts('m_');if(v.name!==medName())setP({medName:v.name});setMed(v);toast('Sparat')}
+  else if(id==='saveRP'){setP({rp:val('rp_t')});clearDrafts('rp_');toast('Planen är sparad')}
+  else if(id==='adjB')doAdjust();
+  else if(id==='pauseW'){setP({paused:true});toast('Sömnfönstret är pausat')}
+  else if(id==='resumeW'){setP({paused:false,windowSet:today()})}
+  else if(id==='resumeAdj'){setP({done:false,windowSet:today()})}
+  else if(id==='restartW'){setP({windowSet:today()});toast('Ny mätvecka startad')}
+  else if(id==='pacBtn'){pacer.on?stopPacer():startPacer()}
+  else if(id==='shufB'){const el=$('#shuf');el.textContent=SHUFFLE[(SHUFFLE.indexOf(el.textContent)+1)%SHUFFLE.length]}
+  else if(id==='saveG'){let s=0;for(let i=0;i<7;i++){const v=val('g_'+i);if(v===''){toast('Svara på alla frågor');return}s+=+v}clearDrafts('g_');put('gad',today(),s);toast('GAD-7: '+s+' poäng')}
+  else if(ds.log)setLog(ds.log);
+  else if(ds.rxm){rx.mode=ds.rxm;render()}
+  else if(id==='rxB'){if(rx.on){rx.on=false;clearTimeout(rx.t);hush();rx.cur='';render()}else{voiceOn=!!val('rx_v');rx={on:true,mode:rx.mode,i:0,steps:RXM[rx.mode][1](),t:null,cur:''};render();rxStep()}}
+  else if(id==='leafB')addLeaf();
+  else if(id==='sleepyB')sleepyAnswer();
+  else if(id==='planX')planExp();
+  else if(ds.xr){const[xid,o]=ds.xr.split('|');const x=Object.assign({},S.exp[xid],{kept:o,bad:val('xb_'+xid),out:val('xo_'+xid),aa:val('xa_'+xid),doneAt:Date.now()});clearDrafts('xo_'+xid);clearDrafts('xa_'+xid);clearDrafts('xb_'+xid);put('exp',xid,x);toast(o==='no'?'Sparat. Prova igen i morgon.':'Ett steg upp på stegen!')}
+  else if(ds.xdel){put('exp',ds.xdel,null)}
+  else if(id==='icsB'){const bl=new Blob([ics()],{type:'text/calendar'}),a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='sov-oro-paminnelser.ics';a.click()}
+  else if(id==='shareW'){const tx=weekText();if(navigator.share)navigator.share({text:tx}).catch(()=>{});else navigator.clipboard.writeText(tx).then(()=>toast('Kopierat, klistra in i ett meddelande'),()=>toast('Kunde inte kopiera'))}
+  else if(id==='copySum'){navigator.clipboard.writeText(summary()).then(()=>toast('Kopierat'),()=>toast('Kunde inte kopiera'))}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lv_t'){e.preventDefault();addLeaf()}else if(e.key==='Enter'&&(e.target.id==='q_w'||e.target.id==='w_text')){e.preventDefault();$(e.target.id==='q_w'?'#parkQ':'#parkW').click()}});
+document.addEventListener('change',e=>{if(e.target.id==='p_mo1'||e.target.id==='p_mo2'){e.target.blur();render();return}if(e.target.id==='rx_v'){voiceOn=e.target.checked;if(!voiceOn)hush()}if(e.target.id==='x_pick'){drafts.x_pick=e.target.value;e.target.blur();render()}if(e.target.id==='d_date'){const d=e.target.value;clearDrafts('d_');drafts.d_date=d;e.target.blur();render()}});
+
+function start(d){if(d&&d.drafts)drafts=d.drafts;route();connect();
+  window.claude?.use?.('sample').then(s=>{aiOK=!!s;const b=$('#askAI');if(b)b.hidden=!aiOK;const n2=$('#aiNote');if(n2)n2.hidden=!aiOK}).catch(()=>{});
+  setInterval(()=>{if(tab==='idag'&&!pending&&!(document.activeElement?.closest?.('#app')))$('#top').innerHTML=S.profile&&!editing?hero():''},60000);
+}
+
+document.getElementById('expB').addEventListener('click',()=>{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sov-oro-backup-'+today()+'.json';a.click()});
+document.getElementById('impF').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j||typeof j!=='object'||!('diary' in j))throw 0;S=Object.assign(empty(),j);saveLocal();render();toast('Säkerhetskopian är inläst')}catch(x){toast('Filen gick inte att läsa')}e.target.value=''});
+document.getElementById('impB').addEventListener('click',()=>{try{const j=JSON.parse(document.getElementById('impT').value);if(!j||typeof j!=='object'||!('diary' in j))throw 0;S=Object.assign(empty(),j);saveLocal();document.getElementById('impT').value='';render();toast('Data inläst')}catch(x){toast('Det gick inte att läsa det inklistrade')}});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+try{navigator.storage?.persist?.()}catch(e){}
+const H=window.claude?.hot;H?.ready?H.ready(start):start(H?.data??{});
+}
+</script>
+</body>
+</html>
